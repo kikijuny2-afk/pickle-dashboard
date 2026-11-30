@@ -1,0 +1,52 @@
+# 맑음이 · AI 비서실 현황판
+
+김경준 님의 하루(오늘·내일 일정, 핵심 마감, 자동 실행 루틴, 적립·블로그·경품 내역, 확인 대기 항목)를
+휴대폰 홈 화면에서 앱처럼 보는 PWA 대시보드입니다.
+
+- 정적 파일만으로 동작합니다. 빌드 과정이 없습니다.
+- 화면은 `data.json` 하나를 읽어 그립니다. **현황을 갱신할 때는 `data.json`만 바꾸면 됩니다.**
+- 다크/라이트 테마 자동 대응 + 우측 상단 버튼으로 수동 전환.
+- 새로고침 버튼이 `data.json`을 캐시 없이 다시 불러옵니다.
+
+## 파일 구성
+
+| 파일 | 역할 |
+| --- | --- |
+| `index.html` | 현황판 화면 (HTML + CSS + 렌더 스크립트) |
+| `data.json` | 표시할 모든 내용. 이 파일만 갱신하면 화면이 바뀝니다. |
+| `manifest.json` | PWA 설치 정보 (이름, 아이콘, 테마 색, standalone 표시) |
+| `sw.js` | 오프라인 셸 캐시. `data.json`은 항상 네트워크 우선 |
+| `icon.svg`, `icons/*.png` | 홈 화면 아이콘 (192/512/maskable/180) |
+| `netlify.toml` | Netlify 배포 설정 (`data.json` 무캐시 헤더) |
+
+## Netlify 연결 (최초 1회)
+
+1. https://app.netlify.com/start 접속 → GitHub 로그인
+2. `kikijuny2-afk/pickle-dashboard` 저장소 선택 (권한 요청 시 해당 저장소만 허용)
+3. 설정값
+   - Build command: *(비워 둠)*
+   - Publish directory: `.`
+4. Deploy 누르면 `https://<사이트이름>.netlify.app` 주소가 나옵니다.
+   이후 이 저장소에 푸시할 때마다 자동 재배포됩니다.
+
+## 홈 화면에 추가 (갤럭시)
+
+1. Chrome 또는 삼성 인터넷으로 배포 주소를 엽니다.
+2. 메뉴(⋮) → **홈 화면에 추가** (Chrome은 "앱 설치"로 표시될 수 있음)
+3. 홈 화면의 초록 스파클 아이콘을 누르면 주소창 없는 앱 화면으로 열립니다.
+
+## `data.json` 갱신 규칙
+
+`meta.updated_at`, `meta.updated_label`을 실제 갱신 시각으로 바꾸고 아래 배열을 고치면 됩니다.
+
+- `summary` — 상단 요약 4칸 (`label`, `value`, `unit`, `hint`)
+- `today`, `tomorrow` — 일정 (`time`, `title`, `tag` / `highlight`)
+- `deadlines` — `dday`, `date`, `title`, `note`, `level`(`critical`/`high`/`normal`), `tag`
+- `routines` — `emoji`, `name`, `schedule`, `last`, `next`, `status`(`정상`/`대기`)
+- `activity.points`, `activity.blog[]`, `activity.prizes[]`
+- `pending` — `title`, `detail`, `owner`(`맑음이`/`경준 님`), `tag`
+
+## 개인정보
+
+전화번호, 집 주소, 계정 비밀번호, 카드·계좌번호는 넣지 않습니다. 이름·일정·금액 요약만 표시합니다.
+저장소는 private이며, Netlify 사이트 주소를 아는 사람만 볼 수 있으니 공유 범위에 주의하세요.
