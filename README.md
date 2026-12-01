@@ -15,7 +15,7 @@
 - **내 위치 날씨** — 버튼을 누르거나 위치 권한이 이미 허용돼 있으면 브라우저 위치로 Open-Meteo 실시간 기온·체감·습도·풍속·강수확률을 불러오고, BigDataCloud 역지오코딩으로 동 이름을 표시합니다. 권한이 없으면 충주 호암동 좌표(`36.9569, 127.9396`) 기준으로 불러오고, 네트워크 오류 시 `data.json`의 `trends_weather.weather` 값을 보여 줍니다.
 - 미세먼지·내일 예보는 `data.json`에 저장된 값(Apple Weather·AirKorea 기준)이며, 카드 아래에 출처 링크를 답니다.
 - **오늘의 실시간 키워드** — `trends_weather.keywords` 8개를 순위 칩으로 보여 주고, 누르면 한 줄 요약이 아래에 바뀝니다.
-- **오늘 핫한 뉴스·이슈** — `trends_weather.hot_news`를 분류 태그와 함께 카드로 보여 줍니다. 매일 아침 07:00에 정리한 요약입니다.
+- **오늘 핫한 뉴스·이슈** — `trends_weather.hot_news`를 분류 태그(국제·사회·경제·안전·스레드·인스타)와 함께 카드로 보여 줍니다. 주요 보도 뉴스 뒤에 그날 화제가 된 스레드·인스타 이슈를 붙입니다.
 
 ## 파일 구성
 
@@ -25,7 +25,7 @@
 | `data.json` | 표시할 모든 내용. 이 파일만 갱신하면 화면이 바뀝니다. |
 | `office.png` | 중앙에 들어가는 아이소메트릭 비서실 일러스트 |
 | `manifest.json` | PWA 설치 정보 (이름, 아이콘, 테마 색, standalone 표시) |
-| `sw.js` | 오프라인 셸 캐시. `data.json`은 항상 네트워크 우선 (`index.html`을 고치면 `CACHE` 이름을 올려 주세요 — 현재 `pickle-dashboard-v4`) |
+| `sw.js` | 오프라인 셸 캐시. `data.json`은 항상 네트워크 우선 (`index.html`을 고치면 `CACHE` 이름을 올려 주세요 — 현재 `pickle-dashboard-v5`) |
 | `icon.svg`, `icons/*.png` | 홈 화면 아이콘 (192/512/maskable/180) |
 | `netlify.toml` | Netlify 배포 설정 (`data.json` 무캐시 헤더) |
 

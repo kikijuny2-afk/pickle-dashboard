@@ -651,6 +651,8 @@
   .ntag.eco { color: var(--green); background: var(--green-soft); }
   .ntag.safe { color: var(--red); background: var(--red-soft); }
   .ntag.hot { color: #6b5c49; background: var(--card-2); }
+  .ntag.thr { color: #5f4a9c; background: #efe9fb; }
+  .ntag.ig { color: #b23f72; background: #fbe8f1; }
   .n-title { margin-top: 4px; font-size: 13px; font-weight: 750; color: #332a20; line-height: 1.5; word-break: keep-all; }
   .n-sum { margin-top: 2px; font-size: 11.5px; color: var(--muted); line-height: 1.65; word-break: keep-all; }
 
@@ -1117,7 +1119,7 @@
     85: ["소나기 눈", "🌨️"], 86: ["소나기 눈", "🌨️"],
     95: ["천둥번개", "⛈️"], 96: ["우박 동반 천둥", "⛈️"], 99: ["우박 동반 천둥", "⛈️"]
   };
-  var TAG_CLS = { "국제": "intl", "사회": "soc", "경제": "eco", "안전": "safe", "화제": "hot" };
+  var TAG_CLS = { "국제": "intl", "사회": "soc", "경제": "eco", "안전": "safe", "화제": "hot", "스레드": "thr", "인스타": "ig" };
   var wxState = { live: null, busy: false, started: false };
 
   function dustCls(g) {
@@ -1346,7 +1348,7 @@
         '</div>';
       });
     }
-    out += '<div class="sub-note" style="margin-top:10px">매일 아침 07:00 기준 주요 뉴스·커뮤니티 화제 요약 · 스레드 API를 직접 긁어오는 게 아니라 보도된 기사와 커뮤니티 화제를 사람이 읽고 정리한 거야.</div>';
+    out += '<div class="sub-note" style="margin-top:10px">주요 뉴스·커뮤니티 화제 요약 · 스레드 API를 직접 긁어오는 게 아니라 보도된 기사와 커뮤니티 화제를 사람이 읽고 정리한 거야.</div>';
     out += '</div>';
 
     return out;
