@@ -1,11 +1,12 @@
 /* 맑음이 · AI 비서실 현황판 — offline shell */
-const CACHE = "pickle-dashboard-v5";
+const CACHE = "pickle-dashboard-v6";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon.svg",
   "./office.png",
+  "./maltese.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png"

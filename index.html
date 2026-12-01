@@ -172,12 +172,86 @@
     box-shadow: var(--shadow);
     padding: 9px;
   }
-  .office img {
+  .office-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 15px;
+    overflow: hidden;
+    background: #f4ece0;
+    isolation: isolate;
+  }
+  .office-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ── 말티즈 (방석 위 레이어) ───────────── */
+  .dog {
+    position: absolute;
+    left: 67.9%;
+    top: 61.6%;
+    width: 14.85%;
+    z-index: 2;
+    transform-origin: 50% 100%;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .dog img {
     display: block;
     width: 100%;
     height: auto;
-    border-radius: 15px;
-    background: #f4ece0;
+    transform-origin: 50% 100%;
+    animation: dogBreathe 4.6s ease-in-out infinite;
+    filter: drop-shadow(0 1px 1.5px rgba(30, 22, 12, 0.3));
+    pointer-events: none;
+    -webkit-user-select: none; user-select: none;
+  }
+  .dog:focus-visible { box-shadow: 0 0 0 2px rgba(122, 176, 236, 0.75); border-radius: 10px; }
+  .dog.hop { animation: dogHop 0.62s ease-out; }
+  .dog.hop img { animation: dogHopImg 0.62s ease-out; }
+
+  @keyframes dogBreathe {
+    0%   { transform: translateY(0) rotate(0deg) scale(1); }
+    28%  { transform: translateY(-1.4%) rotate(-1.1deg) scale(1.012); }
+    50%  { transform: translateY(-1.9%) rotate(0deg) scale(1.019); }
+    72%  { transform: translateY(-1.2%) rotate(1.1deg) scale(1.012); }
+    100% { transform: translateY(0) rotate(0deg) scale(1); }
+  }
+  @keyframes dogHop {
+    0%   { transform: translateY(0) scale(1); }
+    22%  { transform: translateY(-9%) scale(1.03, 0.97); }
+    45%  { transform: translateY(0) scale(0.97, 1.04); }
+    62%  { transform: translateY(-4.5%) scale(1.02, 0.99); }
+    80%  { transform: translateY(0) scale(0.99, 1.01); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  @keyframes dogHopImg {
+    0%   { transform: translateY(0) rotate(0deg); }
+    22%  { transform: translateY(-2%) rotate(-3deg); }
+    45%  { transform: translateY(0) rotate(2.5deg); }
+    70%  { transform: translateY(-1%) rotate(-1.5deg); }
+    100% { transform: translateY(0) rotate(0deg); }
+  }
+
+  .pup-heart {
+    position: absolute;
+    z-index: 3;
+    line-height: 1;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, opacity;
+    animation: pupHeart 1.25s ease-out forwards;
+  }
+  @keyframes pupHeart {
+    0%   { opacity: 0; transform: translate(-50%, 0) scale(0.4); }
+    18%  { opacity: 1; transform: translate(-50%, -45%) scale(1); }
+    55%  { opacity: 0.95; transform: translate(-50%, -140%) scale(1.08); }
+    100% { opacity: 0; transform: translate(-50%, -250%) scale(0.85); }
   }
 
   /* ── KPI pills ────────────────────────── */
@@ -1377,6 +1451,56 @@
     initWx(lastData);
   }
 
+  // ── 말티즈: 숨쉬기 + 터치 반응 ─────────────────
+  function bindDog() {
+    var dog = document.getElementById("dog");
+    if (!dog) return;
+    var frame = dog.parentNode;
+    var hopping = false;
+
+    function pupHearts() {
+      var dr = dog.getBoundingClientRect();
+      var fr = frame.getBoundingClientRect();
+      if (!fr.width) return;
+      for (var i = 0; i < 3; i++) {
+        (function (i) {
+          setTimeout(function () {
+            if (!dog.parentNode) return;
+            var s = document.createElement("span");
+            s.className = "pup-heart";
+            s.textContent = i % 2 ? "🐾" : "🤍";
+            s.setAttribute("aria-hidden", "true");
+            var cx = (dr.left - fr.left) + dr.width * (0.32 + Math.random() * 0.36);
+            var cy = (dr.top - fr.top) + dr.height * (0.08 + Math.random() * 0.2);
+            s.style.left = cx + "px";
+            s.style.top = cy + "px";
+            s.style.fontSize = (11 + Math.random() * 6) + "px";
+            frame.appendChild(s);
+            setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 1400);
+          }, i * 140);
+        })(i);
+      }
+    }
+
+    function pop() {
+      dog.classList.remove("hop");
+      void dog.offsetWidth;            // 애니메이션 재시작
+      dog.classList.add("hop");
+      clearTimeout(hopping);
+      hopping = setTimeout(function () { dog.classList.remove("hop"); }, 700);
+      pupHearts();
+      if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+    }
+
+    dog.addEventListener("click", pop);
+    dog.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+        e.preventDefault();
+        pop();
+      }
+    });
+  }
+
   // ── main render ─────────────────────────────────────────
   function render(data) {
     lastData = data;
@@ -1399,9 +1523,14 @@
     }
     html += '</div></section>';
 
-    // office illustration
+    // office illustration + 방석 위 말티즈
     html += '<section class="office">' +
-      '<img src="office.png" alt="맑음이가 책상 앞에서 일하고 있는 비서실" width="1000" height="1000" decoding="async" />' +
+      '<div class="office-frame" id="officeFrame">' +
+        '<img class="office-img" src="office.png" alt="맑음이가 책상 앞에서 일하고 있는 비서실" width="1000" height="1000" decoding="async" />' +
+        '<div class="dog" id="dog" role="button" tabindex="0" aria-label="방석에서 쉬는 말티즈, 쓰다듬기">' +
+          '<img src="maltese.png" alt="강아지 방석 위에서 꼬리를 흔드는 말티즈" width="560" height="683" decoding="async" />' +
+        '</div>' +
+      '</div>' +
     '</section>';
 
     // KPI pills
@@ -1461,6 +1590,7 @@
     bindTabs();
     bindTools();
     bindTrends();
+    bindDog();
     Array.prototype.forEach.call(app.querySelectorAll(".card"), paintCardCount);
     paintTotals();
   }
