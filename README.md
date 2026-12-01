@@ -10,6 +10,12 @@
 - 일정·마감·확인 항목은 **행을 누르면 완료 체크**됩니다. 체크하면 초록 톤 + 취소선으로 바뀌고, 다시 누르면 풀립니다. 체크 상태는 이 기기 브라우저(`localStorage`)에만 저장되므로 기기 간 동기화는 되지 않습니다. 상단의 `완료 숨기기`·`체크 초기화` 버튼으로 정리할 수 있습니다.
 - 저장 키: `pickle.dash.checks.v1`(체크), `pickle.dash.hideDone.v1`(완료 숨김). 체크는 30일이 지나면 자동으로 정리됩니다.
 
+## 🐶 방석 위 말티즈
+
+- `office.png`에는 강아지가 없고, 말티즈는 `maltese.png`(투명 PNG)로 방석 위에 `%` 좌표(`left 67.9% / top 61.6% / width 14.85%`)로 얹습니다. 부모 `.office-frame`이 `position: relative` + `aspect-ratio: 1/1`이라 화면 폭이 달라져도 방석 위치를 벗어나지 않습니다.
+- 평소에는 `@keyframes dogBreathe`로 4.6초 주기 숨쉬기 + 고개 까딱임(`transform-origin: 50% 100%`).
+- 말티즈를 누르면 `dogHop`으로 폴짝 튀고 `🤍`·`🐾`가 떠올랐다 사라집니다(터치 시 짧은 진동). `prefers-reduced-motion`에서는 애니메이션이 꺼집니다.
+
 ## 🌤️ 날씨·이슈 탭
 
 - **내 위치 날씨** — 버튼을 누르거나 위치 권한이 이미 허용돼 있으면 브라우저 위치로 Open-Meteo 실시간 기온·체감·습도·풍속·강수확률을 불러오고, BigDataCloud 역지오코딩으로 동 이름을 표시합니다. 권한이 없으면 충주 호암동 좌표(`36.9569, 127.9396`) 기준으로 불러오고, 네트워크 오류 시 `data.json`의 `trends_weather.weather` 값을 보여 줍니다.
@@ -23,9 +29,10 @@
 | --- | --- |
 | `index.html` | 현황판 화면 (HTML + CSS + 렌더 스크립트) |
 | `data.json` | 표시할 모든 내용. 이 파일만 갱신하면 화면이 바뀝니다. |
-| `office.png` | 중앙에 들어가는 아이소메트릭 비서실 일러스트 |
+| `office.png` | 중앙에 들어가는 아이소메트릭 비서실 일러스트 (강아지 방석·간식·식기만 있고 강아지는 없음) |
+| `maltese.png` | 방석 위에 겹쳐 놓는 말티즈 캐릭터 (투명 배경 PNG, 숨쉬기 애니메이션·터치 반응) |
 | `manifest.json` | PWA 설치 정보 (이름, 아이콘, 테마 색, standalone 표시) |
-| `sw.js` | 오프라인 셸 캐시. `data.json`은 항상 네트워크 우선 (`index.html`을 고치면 `CACHE` 이름을 올려 주세요 — 현재 `pickle-dashboard-v5`) |
+| `sw.js` | 오프라인 셸 캐시. `data.json`은 항상 네트워크 우선 (`index.html`을 고치면 `CACHE` 이름을 올려 주세요 — 현재 `pickle-dashboard-v6`). 그림 파일을 바꾸면 `index.html`·`sw.js`의 `?v=6`도 같이 올려야 폰에 바로 반영됩니다. |
 | `icon.svg`, `icons/*.png` | 홈 화면 아이콘 (192/512/maskable/180) |
 | `netlify.toml` | Netlify 배포 설정 (`data.json` 무캐시 헤더) |
 
