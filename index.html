@@ -211,10 +211,9 @@
     margin-top: 2px;
     font-size: 10.5px;
     color: var(--muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     letter-spacing: -0.02em;
+    line-height: 1.25;
+    word-break: keep-all;
   }
   .kpi.urgent .v { color: var(--red); }
 
@@ -454,6 +453,110 @@
 
   .empty { font-size: 12.5px; color: var(--muted-2); padding: 6px 0; }
 
+  /* ── 완료 체크 ────────────────────────── */
+  .chk-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 10px 0 0;
+    padding: 7px 8px 7px 12px;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: 0 3px 10px rgba(124, 96, 58, 0.05);
+  }
+  .chk-tools .total { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .chk-tools .total b { color: var(--green); font-weight: 850; font-variant-numeric: tabular-nums; }
+  .chk-tools .acts { display: flex; gap: 5px; }
+  .mini {
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 750;
+    color: #6b5c49;
+    background: var(--card-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .16s ease, color .16s ease, border-color .16s ease, transform .12s ease;
+  }
+  .mini:active { transform: scale(0.96); }
+  .mini[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+  .mini.armed { background: var(--red-soft); border-color: rgba(188, 82, 64, 0.3); color: var(--red); }
+
+  ul.events li.chk-row,
+  ul.deadlines li.chk-row,
+  ul.pending li.chk-row {
+    margin: 0 -7px;
+    padding-left: 7px;
+    padding-right: 7px;
+    border-radius: 13px;
+    cursor: pointer;
+    transition: background .2s ease, box-shadow .2s ease;
+  }
+  .chk {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    width: 26px; height: 26px;
+    margin-left: 2px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1.5px solid rgba(138, 110, 74, 0.3);
+    background: #fffefb;
+    color: transparent;
+    display: grid; place-items: center;
+    cursor: pointer;
+    transition: background .16s ease, border-color .16s ease, color .16s ease, transform .12s ease;
+  }
+  .chk:active { transform: scale(0.88); }
+  .chk svg { width: 13px; height: 13px; }
+  li.chk-row.done { background: #e3efe0; box-shadow: inset 0 0 0 1px rgba(79, 138, 91, 0.22); }
+  li.chk-row.done .chk { background: var(--green); border-color: var(--green); color: #fff; }
+  li.chk-row.done .ev-title,
+  li.chk-row.done .dl-title,
+  li.chk-row.done .pd-title {
+    color: #8b9a86;
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: rgba(79, 138, 91, 0.5);
+  }
+  li.chk-row.done .time,
+  li.chk-row.done .dl-note,
+  li.chk-row.done .dl-date,
+  li.chk-row.done .pd-detail { opacity: 0.5; }
+  li.chk-row.done .tag,
+  li.chk-row.done .owner { opacity: 0.55; }
+  li.chk-row.done .dday { opacity: 0.55; }
+  li.chk-row.done .owner-dot { background: var(--green); }
+  li.chk-row.hidden-done { display: none; }
+
+  .chkcnt {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--green-soft);
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    vertical-align: 1px;
+  }
+  .chkcnt.off { display: none; }
+  .all-done {
+    display: none;
+    margin-top: 4px;
+    padding: 7px 10px;
+    border-radius: 11px;
+    background: var(--green-soft);
+    color: var(--green);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .all-done.on { display: block; }
+
   footer {
     margin-top: 26px;
     text-align: center;
@@ -501,6 +604,8 @@
 
   <footer>
     맑음이가 매일 아침 정리해 두는 방이야.<br />
+    항목을 누르면 완료 체크돼. 체크는 이 기기에만 저장돼.<br />
+    원본에서 아예 빼려면 채팅으로 말해 줘.<br />
     <code>data.json</code>만 바꾸면 방 안 풍경이 바로 바뀌어.
   </footer>
 </div>
@@ -608,65 +713,206 @@
     return out.slice(0, 3);
   }
 
+  // ── 완료 체크 저장소 (localStorage) ─────────────────────
+  var STORE_KEY = "pickle.dash.checks.v1";
+  var HIDE_KEY = "pickle.dash.hideDone.v1";
+  var KEEP_MS = 1000 * 60 * 60 * 24 * 30;
+  var lastData = null;
+  var dayKey = new Date().toISOString().slice(0, 10);
+  var checks = readChecks();
+  var hideDone = readFlag(HIDE_KEY);
+
+  function readChecks() {
+    var obj = {};
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return obj;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return obj;
+      var now = Date.now();
+      Object.keys(parsed).forEach(function (k) {
+        var t = +parsed[k] || now;
+        if (now - t < KEEP_MS) obj[k] = t;
+      });
+    } catch (e) {}
+    return obj;
+  }
+  function saveChecks() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(checks)); } catch (e) {}
+  }
+  function readFlag(k) {
+    try { return localStorage.getItem(k) === "1"; } catch (e) { return false; }
+  }
+  function writeFlag(k, v) {
+    try { if (v) localStorage.setItem(k, "1"); else localStorage.removeItem(k); } catch (e) {}
+  }
+  function setDayKey(meta) {
+    var m = /^(\d{4}-\d{2}-\d{2})/.exec((meta && meta.updated_at) || "");
+    if (m) dayKey = m[1];
+  }
+  function isDone(id) { return Object.prototype.hasOwnProperty.call(checks, id); }
+  function chkKey(kind, dateKey, text) {
+    return kind + "|" + dateKey + "|" + String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+  }
+  function keyToday(it) { return chkKey("t", dayKey, it.title); }
+  function keyTomorrow(it) { return chkKey("m", dayKey, it.title); }
+  function keyDeadline(d) { return chkKey("d", "", d.title); }
+  function keyPending(p) { return chkKey("p", "", p.title); }
+
+  function timeText(it) {
+    var t = String(it.time || "").trim();
+    var meta = String(it.meta || "").trim();
+    var title = String(it.title || "");
+    // 제목에 이미 시간이 들어 있으면 시간 칸에서 또 쓰지 않는다.
+    if (t && title.indexOf(t) >= 0) t = "";
+    return t || meta || "종일";
+  }
+  function isClock(s) { return /^\d{1,2}:\d{2}$/.test(String(s)); }
+
+  function chkBtn(id) {
+    return '<button class="chk" type="button" aria-pressed="' + (isDone(id) ? "true" : "false") +
+      '" aria-label="완료 체크" title="완료 체크">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>' +
+      '</button>';
+  }
+  function rowAttrs(id) {
+    var done = isDone(id);
+    return ' class="chk-row' + (done ? " done" : "") + ((done && hideDone) ? " hidden-done" : "") +
+      '" data-chk="' + esc(id) + '"';
+  }
+
+  function countRemaining(data) {
+    function left(list, keyFn) {
+      var n = 0;
+      (list || []).forEach(function (it) { if (!isDone(keyFn(it))) n++; });
+      return n;
+    }
+    return {
+      schedule: left((data.today && data.today.items) || [], keyToday) +
+        left((data.tomorrow && data.tomorrow.items) || [], keyTomorrow),
+      deadlines: left(data.deadlines || [], keyDeadline),
+      rewards: ((data.activity && data.activity.prizes) || []).length,
+      pending: left(data.pending || [], keyPending)
+    };
+  }
+
+  function paintRow(row) {
+    var id = row.getAttribute("data-chk");
+    var done = isDone(id);
+    row.classList.toggle("done", done);
+    var b = row.querySelector(".chk");
+    if (b) b.setAttribute("aria-pressed", done ? "true" : "false");
+    if (done && hideDone) {
+      setTimeout(function () {
+        if (row.classList.contains("done") && hideDone) row.classList.add("hidden-done");
+      }, 260);
+    } else {
+      row.classList.remove("hidden-done");
+    }
+  }
+
+  function paintCardCount(card) {
+    var rows = card.querySelectorAll("[data-chk]");
+    if (!rows.length) return;
+    var done = 0, hidden = 0;
+    Array.prototype.forEach.call(rows, function (r) {
+      if (r.classList.contains("done")) done++;
+      if (r.classList.contains("hidden-done")) hidden++;
+    });
+    var badge = card.querySelector(".chkcnt");
+    if (badge) {
+      badge.textContent = done + "/" + rows.length + " 완료";
+      badge.classList.toggle("off", done === 0);
+    }
+    var note = card.querySelector(".all-done");
+    if (note) note.classList.toggle("on", hidden === rows.length);
+  }
+
+  function paintTabCounts(data) {
+    if (!data) return;
+    var c = countRemaining(data);
+    Array.prototype.forEach.call(app.querySelectorAll(".tab"), function (btn) {
+      var id = btn.getAttribute("data-tab");
+      if (!id || c[id] == null) return;
+      var span = btn.querySelector(".n");
+      if (!span) return;
+      span.textContent = c[id];
+      if (c[id] > 0) span.removeAttribute("hidden"); else span.setAttribute("hidden", "");
+    });
+  }
+
+  function paintTotals() {
+    var doneEl = document.getElementById("chkCount");
+    if (doneEl) doneEl.textContent = app.querySelectorAll("[data-chk].done").length;
+    paintTabCounts(lastData);
+  }
+
   // ── renderers ───────────────────────────────────────────
   function renderSchedule(data) {
     var out = '<div class="card"><div class="card-head"><h3>' +
-      esc((data.today && data.today.label) || "오늘") + '</h3><span class="chip">TODAY</span></div>' +
+      esc((data.today && data.today.label) || "오늘") +
+      '<span class="chkcnt off"></span></h3><span class="chip">TODAY</span></div>' +
       '<ul class="events">';
     var items = (data.today && data.today.items) || [];
     if (!items.length) out += '<li><span class="time all">—</span><div class="ev-body"><span class="ev-title">잡힌 일정이 없어</span></div></li>';
     items.forEach(function (it) {
-      out += '<li>' +
-        '<span class="time all">종일</span>' +
+      var id = keyToday(it);
+      var tt = timeText(it);
+      out += '<li' + rowAttrs(id) + '>' +
+        '<span class="time' + (isClock(tt) ? "" : " all") + '">' + esc(tt) + '</span>' +
         '<div class="ev-body">' +
           '<span class="ev-title' + (it.highlight ? " hl" : "") + '">' + esc(it.title) + '</span>' +
           (it.tag ? '<br><span class="tag">' + esc(it.tag) + '</span>' : "") +
-        '</div>' +
+        '</div>' + chkBtn(id) +
       '</li>';
     });
-    out += '</ul></div>';
+    out += '</ul><div class="all-done">오늘 일정은 다 체크했어</div></div>';
 
     out += '<div class="card"><div class="card-head"><h3>' +
-      esc((data.tomorrow && data.tomorrow.label) || "내일") + '</h3><span class="chip">' +
+      esc((data.tomorrow && data.tomorrow.label) || "내일") +
+      '<span class="chkcnt off"></span></h3><span class="chip">' +
       (((data.tomorrow && data.tomorrow.items && data.tomorrow.items.length) || 0)) + '건</span></div>' +
       '<ul class="events">';
     var tmr = (data.tomorrow && data.tomorrow.items) || [];
     if (!tmr.length) out += '<li><span class="time all">—</span><div class="ev-body"><span class="ev-title">아직 비어 있어</span></div></li>';
     tmr.forEach(function (it) {
-      out += '<li>' +
-        '<span class="time">' + esc(it.time || "종일") + '</span>' +
+      var id = keyTomorrow(it);
+      var tt = timeText(it);
+      out += '<li' + rowAttrs(id) + '>' +
+        '<span class="time' + (isClock(tt) ? "" : " all") + '">' + esc(tt) + '</span>' +
         '<div class="ev-body">' +
           '<span class="ev-title">' + esc(it.title) + '</span>' +
           (it.tag ? '<br><span class="tag">' + esc(it.tag) + '</span>' : "") +
-        '</div>' +
+        '</div>' + chkBtn(id) +
       '</li>';
     });
-    out += '</ul></div>';
+    out += '</ul><div class="all-done">내일 일정은 다 체크했어</div></div>';
     return out;
   }
 
   function renderDeadlines(data) {
     var out = "";
     var dls = data.deadlines || [];
-    out += '<div class="card"><div class="card-head"><h3>핵심 마감</h3><span class="chip">' + dls.length + '건</span></div>';
+    out += '<div class="card"><div class="card-head"><h3>핵심 마감<span class="chkcnt off"></span></h3><span class="chip">' + dls.length + '건</span></div>';
     if (!dls.length) {
       out += '<div class="empty">지금 챙길 마감은 없어.</div>';
     } else {
       out += '<ul class="deadlines">';
       dls.forEach(function (d) {
         var lvl = d.level === "critical" ? " critical" : d.level === "high" ? " high" : "";
-        out += '<li>' +
+        var id = keyDeadline(d);
+        out += '<li' + rowAttrs(id) + '>' +
           '<span class="dday' + lvl + '">' + esc(d.dday) + '</span>' +
           '<div class="dl-body">' +
             '<div class="dl-title">' + esc(d.title) + '</div>' +
             (d.note ? '<div class="dl-note">' + esc(d.note) + '</div>' : "") +
             '<div class="dl-date">' + esc(d.date) + (d.tag ? ' · ' + esc(d.tag) : "") + '</div>' +
-          '</div>' +
+          '</div>' + chkBtn(id) +
         '</li>';
       });
       out += '</ul>';
     }
-    out += '</div>';
+    out += '<div class="all-done">마감은 다 체크했어</div></div>';
 
     var rs = data.routines || [];
     out += '<div class="card"><div class="card-head"><h3>자동 실행 중인 루틴</h3><span class="chip">' + rs.length + '개</span></div>';
@@ -735,14 +981,15 @@
 
   function renderPending(data) {
     var ps = data.pending || [];
-    var out = '<div class="card"><div class="card-head"><h3>확인 · 대기 중</h3><span class="chip">' + ps.length + '건</span></div>';
+    var out = '<div class="card"><div class="card-head"><h3>확인 · 대기 중<span class="chkcnt off"></span></h3><span class="chip">' + ps.length + '건</span></div>';
     if (!ps.length) {
       out += '<div class="empty">대기 중인 건 없이 깔끔해.</div>';
     } else {
       out += '<ul class="pending">';
       ps.forEach(function (p) {
         var mine = p.owner === "맑음이";
-        out += '<li>' +
+        var id = keyPending(p);
+        out += '<li' + rowAttrs(id) + '>' +
           '<span class="owner-dot' + (mine ? " me" : "") + '"></span>' +
           '<div class="pd-body">' +
             '<div class="pd-title">' + esc(p.title) +
@@ -750,19 +997,21 @@
             '</div>' +
             (p.detail ? '<div class="pd-detail">' + esc(p.detail) + '</div>' : "") +
             (p.tag ? '<span class="tag">' + esc(p.tag) + '</span>' : "") +
-          '</div>' +
+          '</div>' + chkBtn(id) +
         '</li>';
       });
       out += '</ul>';
     }
-    out += '</div>';
+    out += '<div class="all-done">확인할 건 다 처리했어</div></div>';
     return out;
   }
 
   // ── main render ─────────────────────────────────────────
   function render(data) {
+    lastData = data;
     var meta = data.meta || {};
     paintDate(meta);
+    setDayKey(meta);
 
     var html = "";
 
@@ -798,13 +1047,8 @@
       html += '</section>';
     }
 
-    // tabs
-    var counts = {
-      schedule: ((((data.today && data.today.items) || []).length) + (((data.tomorrow && data.tomorrow.items) || []).length)),
-      deadlines: (data.deadlines || []).length,
-      rewards: ((data.activity && data.activity.prizes) || []).length,
-      pending: (data.pending || []).length
-    };
+    // tabs (체크한 항목은 빼고 남은 수를 센다)
+    var counts = countRemaining(data);
     var tabs = [
       { id: "schedule", icon: "📅", label: "일정", n: counts.schedule },
       { id: "deadlines", icon: "⏰", label: "마감·루틴", n: counts.deadlines },
@@ -816,10 +1060,19 @@
       html += '<button type="button" class="tab" role="tab" id="tab-' + t.id + '" ' +
         'aria-controls="panel-' + t.id + '" aria-selected="' + (t.id === activeTab) + '" data-tab="' + t.id + '">' +
         '<span aria-hidden="true">' + t.icon + '</span>' + esc(t.label) +
-        (t.n ? '<span class="n">' + t.n + '</span>' : "") +
+        '<span class="n"' + (t.n ? "" : " hidden") + '>' + t.n + '</span>' +
       '</button>';
     });
     html += '</nav>';
+
+    html += '<div class="chk-tools">' +
+      '<span class="total">✓ 완료 <b id="chkCount">0</b>개</span>' +
+      '<div class="acts">' +
+        '<button type="button" class="mini" id="hideToggle" aria-pressed="' + (hideDone ? "true" : "false") + '">' +
+          (hideDone ? "완료 숨김" : "완료 숨기기") + '</button>' +
+        '<button type="button" class="mini" id="resetBtn">체크 초기화</button>' +
+      '</div>' +
+    '</div>';
 
     html += '<div class="panel' + (activeTab === "schedule" ? " on" : "") + '" id="panel-schedule" role="tabpanel" aria-labelledby="tab-schedule">' +
       renderSchedule(data) + '</div>';
@@ -832,6 +1085,9 @@
 
     app.innerHTML = html;
     bindTabs();
+    bindTools();
+    Array.prototype.forEach.call(app.querySelectorAll(".card"), paintCardCount);
+    paintTotals();
   }
 
   function bindTabs() {
@@ -850,6 +1106,51 @@
         try { btn.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (e) {}
       });
     });
+  }
+
+  function bindTools() {
+    var hideBtn = document.getElementById("hideToggle");
+    if (hideBtn) {
+      hideBtn.addEventListener("click", function () {
+        hideDone = !hideDone;
+        writeFlag(HIDE_KEY, hideDone);
+        hideBtn.setAttribute("aria-pressed", String(hideDone));
+        hideBtn.textContent = hideDone ? "완료 숨김" : "완료 숨기기";
+        Array.prototype.forEach.call(app.querySelectorAll("[data-chk]"), function (r) {
+          r.classList.toggle("hidden-done", hideDone && r.classList.contains("done"));
+        });
+        Array.prototype.forEach.call(app.querySelectorAll(".card"), paintCardCount);
+      });
+    }
+
+    var resetBtn = document.getElementById("resetBtn");
+    if (resetBtn) {
+      var timer = null;
+      var disarm = function () {
+        resetBtn.classList.remove("armed");
+        resetBtn.textContent = "체크 초기화";
+      };
+      resetBtn.addEventListener("click", function () {
+        if (!resetBtn.classList.contains("armed")) {
+          resetBtn.classList.add("armed");
+          resetBtn.textContent = "한 번 더 누르면 지워져";
+          clearTimeout(timer);
+          timer = setTimeout(disarm, 3600);
+          return;
+        }
+        clearTimeout(timer);
+        disarm();
+        checks = {};
+        saveChecks();
+        Array.prototype.forEach.call(app.querySelectorAll("[data-chk]"), function (r) {
+          r.classList.remove("done", "hidden-done");
+          var b = r.querySelector(".chk");
+          if (b) b.setAttribute("aria-pressed", "false");
+        });
+        Array.prototype.forEach.call(app.querySelectorAll(".card"), paintCardCount);
+        paintTotals();
+      });
+    }
   }
 
   function showError(msg) {
@@ -882,6 +1183,22 @@
         refreshBtn.classList.remove("spinning");
       });
   }
+
+  // 행을 누르면 완료 체크 (이벤트 위임 — 다시 그려도 살아 있음)
+  app.addEventListener("click", function (e) {
+    var el = e.target;
+    while (el && el !== app && !(el.getAttribute && el.getAttribute("data-chk"))) el = el.parentNode;
+    if (!el || el === app || !el.getAttribute) return;
+    var id = el.getAttribute("data-chk");
+    if (!id) return;
+    if (isDone(id)) delete checks[id]; else checks[id] = Date.now();
+    saveChecks();
+    paintRow(el);
+    var card = el.parentNode;
+    while (card && card !== app && !(card.classList && card.classList.contains("card"))) card = card.parentNode;
+    if (card && card !== app) paintCardCount(card);
+    paintTotals();
+  });
 
   refreshBtn.addEventListener("click", function () { load(true); });
   load(false);

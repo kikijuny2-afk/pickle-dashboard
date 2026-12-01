@@ -7,6 +7,8 @@
 - 화면은 `data.json` 하나를 읽어 그립니다. **현황을 갱신할 때는 `data.json`만 바꾸면 됩니다.**
 - 따뜻한 크림톤 한 가지 테마. 맑음이 브리핑 → 비서실 일러스트 → 4칸 요약 → 탭(일정 / 마감·루틴 / 적립·응모 / 확인·대기) 순서입니다.
 - 새로고침 버튼이 `data.json`을 캐시 없이 다시 불러옵니다.
+- 일정·마감·확인 항목은 **행을 누르면 완료 체크**됩니다. 체크하면 초록 톤 + 취소선으로 바뀌고, 다시 누르면 풀립니다. 체크 상태는 이 기기 브라우저(`localStorage`)에만 저장되므로 기기 간 동기화는 되지 않습니다. 상단의 `완료 숨기기`·`체크 초기화` 버튼으로 정리할 수 있습니다.
+- 저장 키: `pickle.dash.checks.v1`(체크), `pickle.dash.hideDone.v1`(완료 숨김). 체크는 30일이 지나면 자동으로 정리됩니다.
 
 ## 파일 구성
 
@@ -16,7 +18,7 @@
 | `data.json` | 표시할 모든 내용. 이 파일만 갱신하면 화면이 바뀝니다. |
 | `office.png` | 중앙에 들어가는 아이소메트릭 비서실 일러스트 |
 | `manifest.json` | PWA 설치 정보 (이름, 아이콘, 테마 색, standalone 표시) |
-| `sw.js` | 오프라인 셸 캐시. `data.json`은 항상 네트워크 우선 |
+| `sw.js` | 오프라인 셸 캐시. `data.json`은 항상 네트워크 우선 (`index.html`을 고치면 `CACHE` 이름을 올려 주세요) |
 | `icon.svg`, `icons/*.png` | 홈 화면 아이콘 (192/512/maskable/180) |
 | `netlify.toml` | Netlify 배포 설정 (`data.json` 무캐시 헤더) |
 
@@ -46,6 +48,8 @@
 - `routines` — `emoji`, `name`, `schedule`, `last`, `next`, `status`(`정상`/`대기`)
 - `activity.points`, `activity.blog[]`, `activity.prizes[]`
 - `pending` — `title`, `detail`, `owner`(`맑음이`/`경준 님`), `tag`
+
+체크 상태는 `data.json`에 쓰지 않습니다(화면에서만 저장). 표시되는 항목을 아예 빼려면 `data.json`에서 지우면 됩니다.
 
 ## 개인정보
 
