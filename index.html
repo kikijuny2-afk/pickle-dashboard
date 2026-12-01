@@ -245,6 +245,7 @@
     pointer-events: none;
     opacity: 0;
     will-change: transform, opacity;
+    text-shadow: 0 1px 2px rgba(92, 62, 40, 0.55), 0 0 4px rgba(255, 255, 255, 0.85);
     animation: pupHeart 1.25s ease-out forwards;
   }
   @keyframes pupHeart {
@@ -1474,7 +1475,7 @@
             var cy = (dr.top - fr.top) + dr.height * (0.08 + Math.random() * 0.2);
             s.style.left = cx + "px";
             s.style.top = cy + "px";
-            s.style.fontSize = (11 + Math.random() * 6) + "px";
+            s.style.fontSize = (fr.width * (0.032 + Math.random() * 0.014)) + "px";
             frame.appendChild(s);
             setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 1400);
           }, i * 140);
