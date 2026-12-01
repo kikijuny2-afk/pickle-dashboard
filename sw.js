@@ -5,8 +5,8 @@ const ASSETS = [
   "./index.html",
   "./manifest.json",
   "./icon.svg",
-  "./office.png",
-  "./maltese.png",
+  "./office.png?v=6",
+  "./maltese.png?v=6",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png"
