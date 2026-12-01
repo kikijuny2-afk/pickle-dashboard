@@ -245,7 +245,7 @@
     pointer-events: none;
     opacity: 0;
     will-change: transform, opacity;
-    text-shadow: 0 1px 2px rgba(92, 62, 40, 0.55), 0 0 4px rgba(255, 255, 255, 0.85);
+    text-shadow: 0 1px 3px rgba(72, 46, 30, 0.6), 0 0 7px rgba(255, 255, 255, 0.95);
     animation: pupHeart 1.25s ease-out forwards;
   }
   @keyframes pupHeart {
@@ -1469,7 +1469,7 @@
             if (!dog.parentNode) return;
             var s = document.createElement("span");
             s.className = "pup-heart";
-            s.textContent = i % 2 ? "🐾" : "🤍";
+            s.textContent = i === 1 ? "🤍" : "🐾";
             s.setAttribute("aria-hidden", "true");
             var cx = (dr.left - fr.left) + dr.width * (0.32 + Math.random() * 0.36);
             var cy = (dr.top - fr.top) + dr.height * (0.08 + Math.random() * 0.2);
