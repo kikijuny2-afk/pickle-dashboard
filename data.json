@@ -131,6 +131,15 @@
       }
     ]
   },
+  "leave_usage": {
+    "year": 2027,
+    "note": "2027년 1월 1일부터 구글 캘린더(연차·반차·반반차) 자동 집계",
+    "total_days": 0,
+    "annual_count": 0,
+    "half_count": 0,
+    "quarter_count": 0,
+    "items": []
+  },
   "deadlines": [
     {
       "dday": "D-0",

@@ -23,6 +23,13 @@
 - **오늘의 실시간 키워드** — `trends_weather.keywords` 8개를 순위 칩으로 보여 주고, 누르면 한 줄 요약이 아래에 바뀝니다.
 - **오늘 핫한 뉴스·이슈** — `trends_weather.hot_news`를 분류 태그(국제·사회·경제·안전·스레드·인스타)와 함께 카드로 보여 줍니다. 주요 보도 뉴스 뒤에 그날 화제가 된 스레드·인스타 이슈를 붙입니다.
 
+## 🏖️ 연차 누적 사용 카드
+
+- `📅 일정` 탭의 오늘·내일 일정 카드 바로 아래에 붙습니다. 2027년 1월 1일부터 시작합니다.
+- 큰 숫자는 총 사용 일수(`total_days`, 예: `0일` · `1.5일` · `2.25일`), 아래 세 칸은 `연차`(1회 1일)·`반차`(1회 0.5일)·`반반차`(1회 0.25일) 누적 횟수입니다. 1회 이상 쓴 칸은 노란 톤으로 강조됩니다.
+- `items`가 비어 있으면 `note`(자동 집계 안내)를, 항목이 있으면 날짜·제목·일수를 최신순으로 보여 줍니다.
+- 값은 매일 07:00 자동 갱신(`📊 AI 비서 현황판 자동 업데이트`)이 구글 캘린더에서 `연차`·`반차`·`반반차` 제목의 일정을 세어 채웁니다. 캘린더에 일정을 넣기만 하면 다음 날 아침 현황판에 반영됩니다.
+
 ## 파일 구성
 
 | 파일 | 역할 |
@@ -32,7 +39,7 @@
 | `office.png` | 중앙에 들어가는 아이소메트릭 비서실 일러스트 (강아지 방석·간식·식기만 있고 강아지는 없음) |
 | `maltese.png` | 방석 위에 겹쳐 놓는 말티즈 캐릭터 (투명 배경 PNG, 숨쉬기 애니메이션·터치 반응) |
 | `manifest.json` | PWA 설치 정보 (이름, 아이콘, 테마 색, standalone 표시) |
-| `sw.js` | 오프라인 셸 캐시. `data.json`은 항상 네트워크 우선 (`index.html`을 고치면 `CACHE` 이름을 올려 주세요 — 현재 `pickle-dashboard-v6`). 그림 파일을 바꾸면 `index.html`·`sw.js`의 `?v=6`도 같이 올려야 폰에 바로 반영됩니다. |
+| `sw.js` | 오프라인 셸 캐시. `data.json`은 항상 네트워크 우선 (`index.html`을 고치면 `CACHE` 이름을 올려 주세요 — 현재 `pickle-dashboard-v7`). 그림 파일을 바꾸면 `index.html`·`sw.js`의 `?v=6`도 같이 올려야 폰에 바로 반영됩니다. |
 | `icon.svg`, `icons/*.png` | 홈 화면 아이콘 (192/512/maskable/180) |
 | `netlify.toml` | Netlify 배포 설정 (`data.json` 무캐시 헤더) |
 
@@ -62,6 +69,7 @@
 - `routines` — `emoji`, `name`, `schedule`, `last`, `next`, `status`(`정상`/`대기`)
 - `activity.points`, `activity.blog[]`, `activity.prizes[]`
 - `pending` — `title`, `detail`, `owner`(`맑음이`/`경준 님`), `tag`
+- `leave_usage` — `year`, `note`, `total_days`, `annual_count`, `half_count`, `quarter_count`, `items[]`(`date`, `title`, `days`)
 - `trends_weather` — `updated`, `weather`(현재·체감·습도·풍속·최고/최저·`dust`·`tomorrow`·`sources`), `keywords[]`(`rank`, `keyword`, `summary`), `hot_news[]`(`tag`, `title`, `summary`)
 
 체크 상태는 `data.json`에 쓰지 않습니다(화면에서만 저장). 표시되는 항목을 아예 빼려면 `data.json`에서 지우면 됩니다.

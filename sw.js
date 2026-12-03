@@ -1,5 +1,5 @@
 /* 맑음이 · AI 비서실 현황판 — offline shell */
-const CACHE = "pickle-dashboard-v6";
+const CACHE = "pickle-dashboard-v7";
 const ASSETS = [
   "./",
   "./index.html",
