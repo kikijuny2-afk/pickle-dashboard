@@ -292,6 +292,46 @@
   }
   .kpi.urgent .v { color: var(--red); }
 
+  /* ── 금리·환율 ────────────────────────── */
+  .rates {
+    margin-top: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 4px 12px rgba(124, 96, 58, 0.06);
+    padding: 10px 12px 9px;
+  }
+  .rates-head { display: flex; align-items: baseline; gap: 6px; }
+  .rates-head h3 {
+    margin: 0; font-size: 12px; font-weight: 800;
+    color: #3b3126; letter-spacing: -0.02em; white-space: nowrap;
+  }
+  .rates-head .stamp { margin-left: auto; font-size: 10px; color: var(--muted-2); white-space: nowrap; }
+  .rates-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+  .rate {
+    background: var(--card-2); border: 1px solid var(--line-soft); border-radius: 12px;
+    padding: 7px 3px 6px; text-align: center; min-width: 0;
+  }
+  .rate .k {
+    font-size: 9.5px; color: var(--muted); letter-spacing: -0.04em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .rate .v {
+    margin-top: 1px; font-size: 13.5px; font-weight: 850; color: #2b231a;
+    letter-spacing: -0.05em; font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .rate .v small { font-size: 9.5px; font-weight: 700; color: var(--muted); margin-left: 1px; }
+  .rate .d { margin-top: 1px; font-size: 9.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rate .a { margin-top: 1px; font-size: 8.5px; color: var(--muted-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rate.up .d { color: var(--red); }
+  .rate.down .d { color: var(--sky); }
+  .rate.flat .d { color: var(--muted-2); }
+  .rates-note { margin-top: 7px; font-size: 10px; color: var(--muted-2); line-height: 1.5; word-break: keep-all; }
+  @media (max-width: 380px) {
+    .rate .v { font-size: 12px; }
+    .rate .k { font-size: 9px; }
+  }
+
   /* ── tabs ─────────────────────────────── */
   .tabs {
     position: sticky;
@@ -1651,6 +1691,9 @@
       html += '</section>';
     }
 
+    // 금리·환율 (data.json 의 rates)
+    html += renderRates(data);
+
     // tabs (체크한 항목은 빼고 남은 수를 센다)
     var counts = countRemaining(data);
     var tabs = [
@@ -1697,6 +1740,32 @@
     bindDog();
     Array.prototype.forEach.call(app.querySelectorAll(".card"), paintCardCount);
     paintTotals();
+  }
+
+  // 금리·환율 카드 — 한국·미국 기준금리, 미 10년물, 원/달러
+  function renderRates(data) {
+    var r = (data && data.rates) || {};
+    var items = r.items || [];
+    if (!items.length) return "";
+    var html = '<section class="rates">' +
+      '<div class="rates-head"><h3>💹 금리·환율</h3>' +
+      (r.updated ? '<span class="stamp">' + esc(r.updated) + ' 기준</span>' : '') +
+      '</div><div class="rates-grid">';
+    items.slice(0, 4).forEach(function (it) {
+      var dir = it.dir === "up" || it.dir === "down" ? it.dir : "flat";
+      var arrow = dir === "up" ? "▲ " : dir === "down" ? "▼ " : "";
+      html += '<div class="rate ' + dir + '">' +
+        '<div class="k">' + esc(it.short || it.name || "") + '</div>' +
+        '<div class="v">' + esc(it.compact || it.value) +
+          (it.unit ? '<small>' + esc(it.unit) + '</small>' : '') + '</div>' +
+        (it.delta ? '<div class="d">' + arrow + esc(it.delta) + '</div>' : '') +
+        (it.asof ? '<div class="a">' + esc(it.asof) + '</div>' : '') +
+      '</div>';
+    });
+    html += '</div>';
+    if (r.note) html += '<div class="rates-note">' + esc(r.note) + '</div>';
+    html += '</section>';
+    return html;
   }
 
   function bindTabs() {
