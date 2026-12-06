@@ -39,23 +39,30 @@
 | `office.png` | 중앙에 들어가는 아이소메트릭 비서실 일러스트 (강아지 방석·간식·식기만 있고 강아지는 없음) |
 | `maltese.png` | 방석 위에 겹쳐 놓는 말티즈 캐릭터 (투명 배경 PNG, 숨쉬기 애니메이션·터치 반응) |
 | `manifest.json` | PWA 설치 정보 (이름, 아이콘, 테마 색, standalone 표시) |
-| `sw.js` | 오프라인 셸 캐시. `data.json`은 항상 네트워크 우선 (`index.html`을 고치면 `CACHE` 이름을 올려 주세요 — 현재 `pickle-dashboard-v7`). 그림 파일을 바꾸면 `index.html`·`sw.js`의 `?v=6`도 같이 올려야 폰에 바로 반영됩니다. |
+| `sw.js` | 오프라인 셸 캐시. `data.json`은 항상 네트워크 우선 (`index.html`을 고치면 `CACHE` 이름을 올려 주세요 — 현재 `pickle-dashboard-v8`). 그림 파일을 바꾸면 `index.html`·`sw.js`의 `?v=6`도 같이 올려야 폰에 바로 반영됩니다. |
 | `icon.svg`, `icons/*.png` | 홈 화면 아이콘 (192/512/maskable/180) |
-| `netlify.toml` | Netlify 배포 설정 (`data.json` 무캐시 헤더) |
+| `.nojekyll` | GitHub Pages가 Jekyll을 거치지 않고 파일을 그대로 서빙하게 하는 빈 파일. 지우면 안 됩니다. |
+| `netlify.toml` | 예전 Netlify 배포 설정 (`data.json` 무캐시 헤더). GitHub Pages에서는 쓰이지 않습니다. |
 
-## Netlify 연결 (최초 1회)
+## GitHub Pages 배포 (현재 주소: https://kikijuny2-afk.github.io/pickle-dashboard/)
 
-1. https://app.netlify.com/start 접속 → GitHub 로그인
-2. `kikijuny2-afk/pickle-dashboard` 저장소 선택 (권한 요청 시 해당 저장소만 허용)
-3. 설정값
-   - Build command: *(비워 둠)*
-   - Publish directory: `.`
-4. Deploy 누르면 `https://<사이트이름>.netlify.app` 주소가 나옵니다.
-   이후 이 저장소에 푸시할 때마다 자동 재배포됩니다.
+2026-12-06부터 Netlify 대신 GitHub Pages로 서비스합니다. Netlify 무료 크레딧 소진으로 프로덕션 배포가 12/29까지 멈춰서 옮겼습니다.
+
+- 저장소 `main` 브랜치 루트(`/`)를 그대로 서빙합니다. 빌드 과정이 없습니다.
+- **`main`에 푸시하면 자동으로 다시 배포됩니다.** 매일 07:00 자동 갱신 루틴이 `data.json`을 푸시하면 30초~1분 뒤 사이트에 반영됩니다.
+- 설정 위치: 저장소 → Settings → Pages → Build and deployment → Source `Deploy from a branch`, Branch `main`, 폴더 `/(root)`. 한 번만 설정하면 이후에는 손댈 필요 없습니다.
+- 모든 리소스 경로는 상대경로(`./`, `data.json`, `sw.js`, `icons/...`)라서 `/pickle-dashboard/` 하위 경로에서도 그대로 동작합니다.
+- 서비스워커 범위는 `https://kikijuny2-afk.github.io/pickle-dashboard/`입니다.
+- `data.json`은 GitHub Pages가 10분(`max-age=600`) 캐시하지만, 화면은 `data.json?t=<시각>`으로 요청하고 서비스워커도 네트워크 우선이라 갱신 내용이 바로 보입니다.
+
+### 예전 Netlify 주소
+
+`https://pickle-dashboard-pgei.netlify.app` — 2026-12-06 이후 새 배포는 없습니다. 크레딧이 돌아와도 GitHub Pages를 계속 쓰는 것을 권장합니다(무료·무제한).
 
 ## 홈 화면에 추가 (갤럭시)
 
-1. Chrome 또는 삼성 인터넷으로 배포 주소를 엽니다.
+1. Chrome 또는 삼성 인터넷으로 **https://kikijuny2-afk.github.io/pickle-dashboard/** 를 엽니다.
+   (예전 Netlify 주소로 만든 아이콘은 지우고 새 주소로 다시 추가해야 합니다.)
 2. 메뉴(⋮) → **홈 화면에 추가** (Chrome은 "앱 설치"로 표시될 수 있음)
 3. 홈 화면의 초록 스파클 아이콘을 누르면 주소창 없는 앱 화면으로 열립니다.
 
@@ -77,4 +84,5 @@
 ## 개인정보
 
 전화번호, 집 주소, 계정 비밀번호, 카드·계좌번호는 넣지 않습니다. 이름·일정·금액 요약만 표시합니다.
-저장소는 private이며, Netlify 사이트 주소를 아는 사람만 볼 수 있으니 공유 범위에 주의하세요.
+
+**저장소가 public이므로 `data.json`은 누구나 볼 수 있습니다.** 주소(`https://kikijuny2-afk.github.io/pickle-dashboard/`)를 아는 사람만이 아니라 GitHub에서 저장소를 여는 사람도 일정·루틴·적립 금액을 읽을 수 있습니다(검색 노출 가능). 그 이름·일정·금액이 공개돼도 괜찮은 범위인지 주기적으로 확인하고, 공개하고 싶지 않은 항목은 `data.json`에 넣지 마세요. 공개를 멈추려면 Settings → 일반 → Danger Zone에서 private으로 되돌리면 됩니다. Free 플랜은 private 저장소에서 Pages를 쓸 수 없어서 그때 Pages 게시도 멈춥니다.
