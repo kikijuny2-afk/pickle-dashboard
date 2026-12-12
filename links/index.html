@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>인생 2막 생활백서 · 추천 제품 모음</title>
+<meta name="description" content="인생 2막 생활백서가 직접 확인한 생활용품 추천 목록입니다. 60대 눈높이에 맞춰 고르는 기준과 실제 판매가를 정리했습니다.">
+<style>
+  :root{
+    --ink:#1a1a1a;
+    --sub:#4a4a4a;
+    --line:#d8d8d8;
+    --bg:#f2f2f2;
+    --card:#ffffff;
+    --brand:#c8102e;
+    --accent:#0b3d91;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",system-ui,-apple-system,sans-serif;
+    font-size:19px;
+    line-height:1.7;
+    letter-spacing:-0.2px;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:0 16px 56px;}
+  header{
+    background:#fff;
+    border-bottom:5px solid var(--brand);
+    padding:26px 16px 22px;
+    text-align:center;
+  }
+  header .kicker{
+    display:inline-block;
+    font-size:16px;
+    font-weight:800;
+    color:var(--brand);
+    letter-spacing:1px;
+    margin-bottom:8px;
+  }
+  header h1{
+    margin:0;
+    font-size:31px;
+    line-height:1.35;
+    font-weight:900;
+  }
+  header p{
+    margin:10px 0 0;
+    font-size:17px;
+    color:var(--sub);
+    word-break:keep-all;
+  }
+  .notice{
+    margin:20px 0 0;
+    background:#fff7e6;
+    border:2px solid #e0a800;
+    border-radius:12px;
+    padding:14px 16px;
+    font-size:16px;
+    line-height:1.6;
+    color:#5a4200;
+    word-break:keep-all;
+  }
+  section{margin-top:30px;}
+  .sec-head{
+    margin:0 0 6px;
+    font-size:16px;
+    font-weight:800;
+    color:#fff;
+    background:var(--accent);
+    display:inline-block;
+    padding:6px 14px;
+    border-radius:999px;
+  }
+  h2{
+    margin:12px 0 6px;
+    font-size:26px;
+    line-height:1.4;
+    font-weight:900;
+    word-break:keep-all;
+  }
+  .lede{
+    margin:10px 0 22px;
+    font-size:17px;
+    color:var(--sub);
+    word-break:keep-all;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:18px;
+    margin-bottom:20px;
+    box-shadow:0 2px 8px rgba(0,0,0,.05);
+  }
+  .badge{
+    display:inline-block;
+    background:#111;
+    color:#fff;
+    font-size:16px;
+    font-weight:800;
+    padding:5px 12px;
+    border-radius:8px;
+    margin-bottom:12px;
+  }
+  .card h3{
+    margin:0 0 6px;
+    font-size:23px;
+    line-height:1.4;
+    font-weight:900;
+    word-break:keep-all;
+  }
+  .model{
+    display:block;
+    font-size:15px;
+    color:#777;
+    font-weight:600;
+    margin-bottom:14px;
+  }
+  .photo{
+    width:100%;
+    height:250px;
+    object-fit:contain;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:12px;
+    margin-bottom:16px;
+  }
+  .spec{
+    margin:0 0 14px;
+    padding:0;
+    list-style:none;
+  }
+  .spec li{
+    position:relative;
+    padding-left:26px;
+    margin-bottom:8px;
+    font-size:19px;
+    word-break:keep-all;
+  }
+  .spec li::before{
+    content:"•";
+    position:absolute;
+    left:6px;
+    top:0;
+    color:var(--brand);
+    font-weight:900;
+  }
+  .spec strong{color:var(--accent);}
+  .tip{
+    background:#f4f7fb;
+    border-radius:10px;
+    padding:12px 14px;
+    font-size:17px;
+    color:#2b3a4a;
+    margin:0 0 16px;
+    word-break:keep-all;
+  }
+  .price{
+    font-size:17px;
+    color:var(--sub);
+    margin:0 0 4px;
+  }
+  .price .num{
+    font-size:27px;
+    font-weight:900;
+    color:var(--brand);
+    letter-spacing:-0.5px;
+  }
+  .price .was{
+    font-size:16px;
+    color:#888;
+    text-decoration:line-through;
+    margin-left:8px;
+  }
+  .btn{
+    display:block;
+    margin-top:16px;
+    background:var(--brand);
+    color:#fff !important;
+    text-align:center;
+    text-decoration:none;
+    font-size:22px;
+    font-weight:900;
+    padding:19px 12px;
+    border-radius:14px;
+    border:none;
+    word-break:keep-all;
+  }
+  .btn.alt{
+    background:var(--accent);
+  }
+  .nolink{
+    margin-top:16px;
+    background:#eee;
+    color:#555;
+    text-align:center;
+    font-size:18px;
+    font-weight:700;
+    padding:16px 12px;
+    border-radius:14px;
+    word-break:keep-all;
+  }
+  .small{
+    font-size:15px;
+    color:#777;
+    margin:12px 0 0;
+    word-break:keep-all;
+  }
+  .guide{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px;
+    margin-top:8px;
+  }
+  .guide h2{font-size:22px;margin-top:0;}
+  .guide ul{
+    margin:10px 0 0;
+    padding-left:22px;
+    font-size:18px;
+    word-break:keep-all;
+  }
+  .guide li{margin-bottom:8px;}
+  footer{
+    margin-top:34px;
+    text-align:center;
+    font-size:16px;
+    color:#666;
+    word-break:keep-all;
+  }
+  footer .btn{margin-top:20px;}
+  .disclosure{
+    margin-top:26px;
+    padding-top:18px;
+    border-top:1px solid var(--line);
+    font-size:15px;
+    color:#666;
+    text-align:left;
+    line-height:1.65;
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="kicker">인생 2막 생활백서</span>
+  <h1>추천 제품 모음</h1>
+  <p>시니어 눈높이에 맞춰<br>실제 판매가와 고르는 기준을 정리했습니다</p>
+</header>
+
+<div class="wrap">
+
+  <p class="notice">
+    <strong>이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</strong><br>
+    상품 가격은 아래에 적힌 날짜 기준이며, 쿠팡 판매가격은 수시로 바뀔 수 있습니다.
+  </p>
+
+  <section>
+    <span class="sec-head">2026.12.12 쇼츠</span>
+    <h2>카본매트(탄소전기매트) 10종 비교 추천 3종</h2>
+    <p class="lede">
+      한국소비자원 「탄소전기매트 품질비교 시험평가」(비교공감 제2025-22호, 2025년 12월 11일 발표) 결과를 바탕으로 정리했습니다.
+      10개 제품을 시험한 결과, <strong>10만 원 미만 저가형이 패드가 얇아 발열이 더 빨랐고 표면온도도 더 높았습니다.</strong>
+      반대로 값이 비싼 제품은 온도가 고르고 두꺼워서 단독으로 쓰기 좋았습니다.
+    </p>
+
+    <div class="card">
+      <span class="badge">① 가성비 · 빠른 발열</span>
+      <h3>한일의료기 북극곰 탄소 전기요</h3>
+      <span class="model">중형 100 × 180cm · 쿠팡 판매명 HL-D205(25)</span>
+      <img class="photo" src="img/hanil-d205.jpg" alt="한일의료기 북극곰 탄소 전기요" loading="lazy">
+      <ul class="spec">
+        <li>발열 속도 <strong>12분</strong> — 시험한 10종 가운데 가장 빨랐습니다</li>
+        <li>최고 표면온도 <strong>55℃</strong></li>
+        <li>가격이 가장 낮은 편이라 부담이 적습니다</li>
+      </ul>
+      <p class="tip">패드가 얇아서 열이 빨리 오릅니다. 그만큼 매트 위에 얇은 패드나 담요를 깔고 쓰시는 게 좋습니다.</p>
+      <p class="price"><span class="num">27,900원</span><span class="was">79,500원</span></p>
+      <a class="btn" href="https://link.coupang.com/a/jp7qU4JRL2" target="_blank" rel="noopener sponsored">쿠팡에서 최저가 보기</a>
+      <p class="small">2026년 12월 12일 쿠팡 판매가 기준</p>
+    </div>
+
+    <div class="card">
+      <span class="badge">② 단독 사용 · 고른 온도</span>
+      <h3>신일 SEB-ECOP110SW 탄소매트</h3>
+      <span class="model">싱글 110 × 200cm</span>
+      <img class="photo" src="img/shinil-ecop110.jpg" alt="신일 SEB-ECOP110SW 탄소매트" loading="lazy">
+      <ul class="spec">
+        <li>위치별 온도편차 <strong>1.9℃</strong> — 시험한 10종 가운데 두 번째로 고릅니다</li>
+        <li>최고 표면온도 <strong>53℃</strong></li>
+        <li>두꺼워서 매트 위에 그대로 누워도 됩니다</li>
+      </ul>
+      <p class="tip">혼자 쓰시고, 온도가 고르게 퍼지는 걸 원하시면 이 제품이 맞습니다.</p>
+      <p class="price"><span class="num">111,720원</span></p>
+      <a class="btn" href="https://link.coupang.com/a/jp7tgiUOlM" target="_blank" rel="noopener sponsored">쿠팡에서 최저가 보기</a>
+      <p class="small">2026년 12월 12일 쿠팡 판매가 기준</p>
+    </div>
+
+    <div class="card">
+      <span class="badge">③ 최저 편차 · 직류</span>
+      <h3>귀뚜라미 KDM-921 카본매트</h3>
+      <span class="model">싱글 105 × 200cm</span>
+      <ul class="spec">
+        <li>위치별 온도편차 <strong>0.4℃</strong> — 시험한 10종 가운데 가장 고릅니다</li>
+        <li>최고 표면온도 <strong>39℃</strong> · 직류 방식</li>
+        <li>베개 쪽(머리부분)에 <strong>열선이 없습니다</strong> — 방향을 꼭 확인하세요</li>
+      </ul>
+      <p class="tip">온도가 가장 고르고 최고 온도가 낮아, 잠자리용으로 안전하게 쓰기 좋습니다.</p>
+      <div class="nolink">쿠팡 판매 목록에 없어<br>구매 링크는 제공하지 않습니다</div>
+      <p class="small">
+        쿠팡에서 <strong>‘귀뚜라미 카본매트’</strong>로 검색하시면 같은 브랜드의 현재 판매 제품을 보실 수 있습니다.
+        (2026년 12월 12일 쿠팡 파트너스 상품 검색 기준)
+      </p>
+    </div>
+
+    <div class="guide">
+      <h2>고르기 전에 이것만 보세요</h2>
+      <ul>
+        <li><strong>발열이 빠른 게 좋다</strong> → 얇은 저가형 (패드를 깔고 사용)</li>
+        <li><strong>온도가 고른 게 좋다</strong> → 온도편차가 작은 제품 (단독 사용 가능)</li>
+        <li><strong>잠잘 때</strong> → 37℃ 이하로 낮추고, 머리쪽 열선 유무를 확인</li>
+        <li><strong>세탁</strong> → 대부분 가능하지만 5회 미만·건조기 금지 등 제품별 제한을 확인</li>
+        <li>전자파·감전 안전성은 시험한 10종 모두 기준에 적합했습니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <p>더 자세한 정보는 네이버 블로그에 정리해 두었습니다.</p>
+    <a class="btn alt" href="https://blog.naver.com/grant365_" target="_blank" rel="noopener">인생 2막 생활백서 블로그 바로가기</a>
+
+    <div class="disclosure">
+      이 페이지는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.<br>
+      표시된 가격은 2026년 12월 12일 기준이며, 판매처 사정에 따라 달라질 수 있습니다.<br>
+      제품 정보의 근거: 한국소비자원 「탄소전기매트 품질비교 시험평가」 비교공감 제2025-22호(2025.12.11).
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>
