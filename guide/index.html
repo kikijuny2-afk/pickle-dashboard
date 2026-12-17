@@ -249,7 +249,7 @@
           <span class="chev" aria-hidden="true"></span>
         </button>
       </h2>
-      <div class="panel" id="p2" role="region" aria-labelledby="h2">
+      <div class="panel" aria-hidden="true" inert id="p2" role="region" aria-labelledby="h2">
         <div class="panel-in">
           <div class="block">
             <h3 class="h3">하는 방법</h3>
@@ -287,7 +287,7 @@
           <span class="chev" aria-hidden="true"></span>
         </button>
       </h2>
-      <div class="panel" id="p3" role="region" aria-labelledby="h3">
+      <div class="panel" aria-hidden="true" inert id="p3" role="region" aria-labelledby="h3">
         <div class="panel-in">
           <div class="block">
             <h3 class="h3">하는 방법</h3>
@@ -325,7 +325,7 @@
           <span class="chev" aria-hidden="true"></span>
         </button>
       </h2>
-      <div class="panel" id="p4" role="region" aria-labelledby="h4">
+      <div class="panel" aria-hidden="true" inert id="p4" role="region" aria-labelledby="h4">
         <div class="panel-in">
           <div class="block">
             <h3 class="h3">하는 방법</h3>
@@ -363,7 +363,7 @@
           <span class="chev" aria-hidden="true"></span>
         </button>
       </h2>
-      <div class="panel" id="p5" role="region" aria-labelledby="h5">
+      <div class="panel" aria-hidden="true" inert id="p5" role="region" aria-labelledby="h5">
         <div class="panel-in">
           <div class="block">
             <h3 class="h3">하는 방법</h3>
@@ -401,7 +401,7 @@
           <span class="chev" aria-hidden="true"></span>
         </button>
       </h2>
-      <div class="panel" id="p6" role="region" aria-labelledby="h6">
+      <div class="panel" aria-hidden="true" inert id="p6" role="region" aria-labelledby="h6">
         <div class="panel-in">
           <div class="block">
             <h3 class="h3">하는 방법</h3>
@@ -445,6 +445,8 @@
   }
 
   function expand(panel) {
+    panel.removeAttribute('inert');
+    panel.removeAttribute('aria-hidden');
     panel.classList.add('open');
     panel.style.maxHeight = panel.scrollHeight + 'px';
     var done = function (e) {
@@ -458,6 +460,8 @@
   }
 
   function collapse(panel) {
+    panel.setAttribute('inert', '');
+    panel.setAttribute('aria-hidden', 'true');
     panel.style.maxHeight = panel.scrollHeight + 'px';
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
@@ -479,6 +483,8 @@
   // 첫 카드는 열린 채로 시작
   var first = document.querySelector('.panel.open');
   if (first) {
+    first.removeAttribute('inert');
+    first.removeAttribute('aria-hidden');
     first.style.maxHeight = 'none';
     var fa = document.getElementById(first.getAttribute('aria-labelledby'));
     if (fa) fa.setAttribute('aria-expanded', 'true');
