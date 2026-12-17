@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>말 한마디로 만드는 피클(Pickle) 활용 가이드</title>
+<meta name="description" content="말로 부탁해서 만드는 피클 미니앱 — 체크리스트, D-Day 보드, 모닝 대시보드, 매출 현황판, 공유 보드까지. 항목을 누르면 하는 방법과 그대로 붙여 넣을 수 있는 추천 프롬프트가 열립니다.">
+<meta name="theme-color" content="#F6F5F0">
+<meta property="og:type" content="article">
+<meta property="og:title" content="말 한마디로 만드는 피클(Pickle) 활용 가이드">
+<meta property="og:description" content="체크리스트부터 현황판까지, 채팅에 한 줄만 말하면 내 화면이 됩니다. 항목을 누르면 하는 방법과 추천 프롬프트가 열려요.">
+<meta property="og:locale" content="ko_KR">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap">
+<style>
+  :root{
+    --bg:#F6F5F0;
+    --paper:#FFFFFF;
+    --ink:#1E3A2F;
+    --ink-soft:#4A5A52;
+    --muted:#7E8A82;
+    --line:#E2DFD3;
+    --line-strong:#CBC7B8;
+    --accent-soft:#E6EDE4;
+    --warm:#A9552F;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    font-size:17px;
+    line-height:1.75;
+    letter-spacing:-.01em;
+    word-break:keep-all;
+    overflow-wrap:break-word;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:540px;margin:0 auto;padding:0 20px 72px calc(20px + env(safe-area-inset-left))}
+
+  /* ── 머리글 ── */
+  .masthead{padding:46px 0 24px;border-bottom:1px solid var(--ink)}
+  .kicker{
+    margin:0 0 18px;font-size:10.5px;font-weight:800;letter-spacing:.24em;
+    text-transform:uppercase;color:var(--muted)
+  }
+  h1{
+    margin:0;font-size:30px;line-height:1.36;font-weight:800;letter-spacing:-.04em
+  }
+  h1 .brand{display:block;font-weight:400;font-size:15px;letter-spacing:.01em;color:var(--ink-soft);margin-top:10px}
+  .lede{
+    margin:18px 0 0;font-size:15px;line-height:1.7;color:var(--ink-soft)
+  }
+  .lede b{font-weight:700;color:var(--ink)}
+
+  /* ── 빠른 이동 ── */
+  .nav{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 4px}
+  .nav button{
+    font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:transparent;
+    border:1px solid var(--line-strong);border-radius:999px;padding:7px 14px;cursor:pointer;
+    transition:background .18s,border-color .18s,color .18s
+  }
+  .nav button:hover{background:var(--paper);border-color:var(--ink)}
+
+  /* ── 목록 ── */
+  .list{margin-top:16px;border-top:1px solid var(--line)}
+  .item{border-bottom:1px solid var(--line);scroll-margin-top:12px}
+  .acc{
+    display:flex;align-items:flex-start;gap:14px;width:100%;padding:22px 0;
+    background:none;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;
+    -webkit-tap-highlight-color:transparent
+  }
+  .acc .num{
+    flex:none;min-width:24px;padding-top:7px;font-size:12px;font-weight:800;
+    letter-spacing:.06em;color:var(--muted)
+  }
+  .acc .ttl{flex:1;font-size:18.5px;font-weight:700;line-height:1.45;letter-spacing:-.025em}
+  .badge{
+    display:inline-block;vertical-align:3px;margin-left:7px;padding:3px 7px;border-radius:5px;
+    background:var(--ink);color:#fff;font-size:10px;font-weight:800;letter-spacing:.04em;line-height:1.4
+  }
+  .chev{
+    flex:none;width:26px;height:26px;margin-top:2px;border:1px solid var(--line-strong);border-radius:50%;
+    display:grid;place-items:center;transition:transform .3s ease,background .2s,border-color .2s
+  }
+  .chev::before{
+    content:"";width:7px;height:7px;border-right:1.6px solid var(--ink);border-bottom:1.6px solid var(--ink);
+    transform:rotate(45deg) translate(-1px,-1px);transition:border-color .2s
+  }
+  .acc[aria-expanded="true"] .chev{background:var(--ink);border-color:var(--ink);transform:rotate(180deg)}
+  .acc[aria-expanded="true"] .chev::before{border-color:#fff}
+
+  /* ── 펼쳐지는 내용 ── */
+  .panel{overflow:hidden;max-height:0;transition:max-height .34s cubic-bezier(.4,0,.2,1)}
+  .panel-in{padding:0 0 28px 38px}
+  .h3{
+    margin:0 0 12px;font-size:11.5px;font-weight:800;letter-spacing:.14em;
+    color:var(--muted);text-transform:uppercase
+  }
+  .block+.block{margin-top:22px}
+
+  ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+  ol.steps li{
+    position:relative;padding-left:30px;margin:0 0 12px;font-size:15.5px;
+    line-height:1.72;color:var(--ink-soft)
+  }
+  ol.steps li:last-child{margin-bottom:0}
+  ol.steps li::before{
+    counter-increment:s;content:counter(s);position:absolute;left:0;top:4px;
+    width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--ink);
+    font-size:11.5px;font-weight:800;display:grid;place-items:center
+  }
+  ol.steps li b{color:var(--ink);font-weight:700}
+  .btn-inline{
+    display:inline-block;padding:1px 7px;border:1px solid var(--line-strong);border-radius:5px;
+    background:var(--paper);font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap
+  }
+
+  .prompt{
+    position:relative;margin:0 0 10px;padding:16px 16px 12px;
+    background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--ink);
+    border-radius:2px 12px 12px 2px
+  }
+  .prompt p{margin:0;font-size:15.5px;line-height:1.72;color:#22302A}
+  .prompt .row{display:flex;justify-content:flex-end;margin-top:10px}
+  .copy{
+    display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:700;
+    color:var(--ink);background:var(--accent-soft);border:1px solid transparent;border-radius:999px;
+    padding:7px 14px;cursor:pointer;transition:background .18s,color .18s
+  }
+  .copy:hover{background:#D9E4D6}
+  .copy svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .copy.done{background:var(--ink);color:#fff}
+
+  .tip{
+    margin:16px 0 0;padding:13px 15px;border-radius:10px;background:rgba(30,58,47,.05);
+    font-size:13.5px;line-height:1.7;color:var(--ink-soft)
+  }
+  .tip b{color:var(--ink);font-weight:700}
+  .tip .tag{
+    display:block;margin-bottom:6px;font-size:10.5px;font-weight:800;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--warm)
+  }
+
+  footer{
+    margin-top:36px;padding-top:20px;border-top:1px solid var(--ink);
+    font-size:12.5px;line-height:1.75;color:var(--muted)
+  }
+  footer p{margin:0 0 6px}
+  footer p:last-child{margin-bottom:0}
+
+  /* ── 알림 ── */
+  .toast{
+    position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));
+    transform:translate(-50%,14px);z-index:50;
+    padding:11px 20px;border-radius:999px;background:var(--ink);color:#fff;
+    font-size:13.5px;font-weight:700;letter-spacing:-.01em;
+    box-shadow:0 8px 24px rgba(30,58,47,.28);
+    opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+
+  @media (max-width:380px){
+    body{font-size:16.5px}
+    h1{font-size:27px}
+    .acc .ttl{font-size:17.5px}
+    .panel-in{padding-left:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .panel,.chev,.toast,.copy{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="kicker">Pickle Guide · 2026</p>
+    <h1>말 한마디로 만드는<br>피클 활용 가이드
+      <span class="brand">Mini apps, first steps</span>
+    </h1>
+    <p class="lede">채팅에 한 줄만 적으면, 매일 쓰는 <b>작은 화면(미니앱)</b>이 생깁니다.
+      <b>항목을 누르면 하는 방법과 추천 프롬프트가 열려요.</b> 프롬프트는 복사해서 그대로 붙여 넣으면 됩니다.</p>
+  </header>
+
+  <nav class="nav" aria-label="바로 가기">
+    <button type="button" data-target="#i1">체크리스트</button>
+    <button type="button" data-target="#i2">D-Day 보드</button>
+    <button type="button" data-target="#i3">모닝 대시보드</button>
+    <button type="button" data-target="#i4">매출·지출</button>
+    <button type="button" data-target="#i5">공유 보드</button>
+    <button type="button" data-target="#i6">3분 세팅</button>
+  </nav>
+
+  <div class="list">
+
+    <!-- 01 -->
+    <section class="item" id="i1">
+      <h2 style="margin:0">
+        <button class="acc" type="button" aria-expanded="true" aria-controls="p1" id="h1">
+          <span class="num">01</span>
+          <span class="ttl">체크리스트 · 습관 트래커<span class="badge">입문 추천</span></span>
+          <span class="chev" aria-hidden="true"></span>
+        </button>
+      </h2>
+      <div class="panel open" id="p1" role="region" aria-labelledby="h1">
+        <div class="panel-in">
+          <div class="block">
+            <h3 class="h3">하는 방법</h3>
+            <ol class="steps">
+              <li>채팅창에 원하는 항목(할 일·운동·약 복용 등)을 말하고 <b>미니앱으로 만들어 달라고</b> 하세요.</li>
+              <li>매일 버튼을 눌러 체크하면 <b>달성률(%)과 연속 일수</b>가 저절로 쌓입니다.</li>
+            </ol>
+          </div>
+          <div class="block">
+            <h3 class="h3">이렇게 말해 보세요</h3>
+            <div class="prompt">
+              <p>오늘 할 일 체크리스트 미니앱 하나 만들어 줘. 완료 누르면 달성률(%)이 올라가고 매일 기록이 남게 해 줘.</p>
+              <div class="row">
+                <button class="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>복사하기</span></button>
+              </div>
+            </div>
+            <div class="prompt">
+              <p>주 3회 러닝이랑 물 마시기 습관 트래커 미니앱 만들어 줘. 이번 주에 며칠 했는지랑 연속 일수가 보이게 해 줘.</p>
+              <div class="row">
+                <button class="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>복사하기</span></button>
+              </div>
+            </div>
+          </div>
+          <p class="tip"><b>팁</b> — 체크한 기록은 다음에 열어도 그대로 남습니다. 손이 가는 항목은 세 개 이하로 두는 편이 오래갑니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 -->
+    <section class="item" id="i2">
+      <h2 style="margin:0">
+        <button class="acc" type="button" aria-expanded="false" aria-controls="p2" id="h2">
+          <span class="num">02</span>
+          <span class="ttl">D-Day · 행사/마감 진행 보드</span>
+          <span class="chev" aria-hidden="true"></span>
+        </button>
+      </h2>
+      <div class="panel" id="p2" role="region" aria-labelledby="h2">
+        <div class="panel-in">
+          <div class="block">
+            <h3 class="h3">하는 방법</h3>
+            <ol class="steps">
+              <li>마감일이 있는 행사·공모전·서류 목록을 <b>날짜와 함께</b> 알려 주세요.</li>
+              <li>D-Day 순으로 정렬된 카드와 <span class="btn-inline">완료</span> <span class="btn-inline">보류</span> 버튼을 달아 달라고 하세요.</li>
+            </ol>
+          </div>
+          <div class="block">
+            <h3 class="h3">이렇게 말해 보세요</h3>
+            <div class="prompt">
+              <p>마감 있는 일정 보드 미니앱 만들어 줘. 12월 22일 건강검진 예약, 12월 31일 서류 제출, 1월 15일 공모전 접수. D-Day 순으로 정렬하고 완료·보류 버튼 달아 줘.</p>
+              <div class="row">
+                <button class="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>복사하기</span></button>
+              </div>
+            </div>
+            <div class="prompt">
+              <p>이번 달 마감 달력 미니앱으로 만들어 줘. 마감 사흘 전부터 빨간색으로 보이게 하고, 끝난 일은 아래로 내려 줘.</p>
+              <div class="row">
+                <button class="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>복사하기</span></button>
+              </div>
+            </div>
+          </div>
+          <p class="tip"><b>팁</b> — 마감이 새로 생기면 채팅에 한 줄만 말하세요. 같은 보드에 바로 들어갑니다. 끝난 일은 <span class="btn-inline">완료</span>를 눌러 두면 위쪽을 차지하지 않습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 -->
+    <section class="item" id="i3">
+      <h2 style="margin:0">
+        <button class="acc" type="button" aria-expanded="false" aria-controls="p3" id="h3">
+          <span class="num">03</span>
+          <span class="ttl">나만의 모닝 대시보드 (비서실)</span>
+          <span class="chev" aria-hidden="true"></span>
+        </button>
+      </h2>
+      <div class="panel" id="p3" role="region" aria-labelledby="h3">
+        <div class="panel-in">
+          <div class="block">
+            <h3 class="h3">하는 방법</h3>
+            <ol class="steps">
+              <li>아침에 한눈에 보고 싶은 정보(날씨·일정·핵심 뉴스)를 <b>골라서</b> 말하세요.</li>
+              <li>자주 쓰는 명령을 <b>원터치 버튼</b>으로 달고, 아침 브리핑과 자동으로 이어지게 하세요.</li>
+            </ol>
+          </div>
+          <div class="block">
+            <h3 class="h3">이렇게 말해 보세요</h3>
+            <div class="prompt">
+              <p>아침에 보는 대시보드 미니앱 만들어 줘. 오늘 날씨랑 기온에 맞는 옷차림 한 줄, 오늘 일정, 챙길 것을 위에서부터 한눈에 보이게 해 줘.</p>
+              <div class="row">
+                <button class="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>복사하기</span></button>
+              </div>
+            </div>
+            <div class="prompt">
+              <p>매일 아침에 보내 주는 브리핑을 미니앱으로도 볼 수 있게 해 줘. 어제 못 한 일이랑 이번 주 마감도 같이 보여 줘.</p>
+              <div class="row">
+                <button class="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>복사하기</span></button>
+              </div>
+            </div>
+          </div>
+          <p class="tip"><b>팁</b> — 아침 브리핑은 원하는 시각과 항목을 말로 정해 두면 매일 같은 시간에 도착합니다. 대시보드는 그 내용을 다시 정리해 두는 화면입니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 -->
+    <section class="item" id="i4">
+      <h2 style="margin:0">
+        <button class="acc" type="button" aria-expanded="false" aria-controls="p4" id="h4">
+          <span class="num">04</span>
+          <span class="ttl">매출 · 지출 · 자산 그래프 현황판</span>
+          <span class="chev" aria-hidden="true"></span>
+        </button>
+      </h2>
+      <div class="panel" id="p4" role="region" aria-labelledby="h4">
+        <div class="panel-in">
+          <div class="block">
+            <h3 class="h3">하는 방법</h3>
+            <ol class="steps">
+              <li>매일·매월 기록하는 숫자를 말하거나, <b>엑셀 파일이나 영수증 사진</b>을 올리세요.</li>
+              <li>합계 카드와 추이 그래프로 한눈에 보는 미니앱을 만들어 달라고 하세요.</li>
+            </ol>
+          </div>
+          <div class="block">
+            <h3 class="h3">이렇게 말해 보세요</h3>
+            <div class="prompt">
+              <p>이번 달 지출 현황 미니앱 만들어 줘. 영수증 사진을 올리면 금액을 읽어서 항목별로 나누고, 합계랑 지난달 비교를 그래프로 보여 줘.</p>
+              <div class="row">
+                <button class="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>복사하기</span></button>
+              </div>
+            </div>
+            <div class="prompt">
+              <p>매출 일지 미니앱 만들어 줘. 날짜별 매출을 입력하면 이번 달 합계, 하루 평균, 지난주 대비 증감이 보이게 해 줘.</p>
+              <div class="row">
+                <button class="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>복사하기</span></button>
+              </div>
+            </div>
+          </div>
+          <p class="tip"><b>팁</b> — 항목 이름을 매번 같게 적으면 그래프가 흔들리지 않습니다. 정산은 원본 자료와 대조해서 확인하는 습관을 들이세요.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 -->
+    <section class="item" id="i5">
+      <h2 style="margin:0">
+        <button class="acc" type="button" aria-expanded="false" aria-controls="p5" id="h5">
+          <span class="num">05</span>
+          <span class="ttl">동료 · 가족과 같이 쓰는 공유 보드</span>
+          <span class="chev" aria-hidden="true"></span>
+        </button>
+      </h2>
+      <div class="panel" id="p5" role="region" aria-labelledby="h5">
+        <div class="panel-in">
+          <div class="block">
+            <h3 class="h3">하는 방법</h3>
+            <ol class="steps">
+              <li>여럿이 함께 볼 <b>일정표·준비물·체크리스트</b>를 만들어 달라고 하세요.</li>
+              <li>완성된 미니앱 화면 <b>오른쪽 위 ⋯ → 공유</b>에서 초대(같이 쓰기)나 보기 전용 링크를 고르세요.</li>
+            </ol>
+          </div>
+          <div class="block">
+            <h3 class="h3">이렇게 말해 보세요</h3>
+            <div class="prompt">
+              <p>우리 팀 주간 준비물 체크리스트 미니앱 만들어 줘. 같이 쓰는 사람이 체크하면 나한테도 보이게 해 줘.</p>
+              <div class="row">
+                <button class="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>복사하기</span></button>
+              </div>
+            </div>
+            <div class="prompt">
+              <p>가족 장보기 목록 미니앱 만들어 줘. 항목을 추가하고 산 것은 체크, 다 되면 한 번에 지우는 버튼도 달아 줘.</p>
+              <div class="row">
+                <button class="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>복사하기</span></button>
+              </div>
+            </div>
+          </div>
+          <p class="tip"><span class="tag">공유 전에 확인</span>같이 쓰기(초대)는 상대가 체크한 것까지 서로 보이고, 보기 전용 링크는 브라우저로 열어 보기만 되고 누른 내용은 저장되지 않습니다. 링크에는 그 화면에 저장된 내용이 함께 보이니, 내보내기 전에 한 번 확인하세요.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 -->
+    <section class="item" id="i6">
+      <h2 style="margin:0">
+        <button class="acc" type="button" aria-expanded="false" aria-controls="p6" id="h6">
+          <span class="num">06</span>
+          <span class="ttl">처음 시작하는 분을 위한 3분 기본 세팅 &amp; 안전 팁</span>
+          <span class="chev" aria-hidden="true"></span>
+        </button>
+      </h2>
+      <div class="panel" id="p6" role="region" aria-labelledby="h6">
+        <div class="panel-in">
+          <div class="block">
+            <h3 class="h3">하는 방법</h3>
+            <ol class="steps">
+              <li><b>둘러보기 탭</b>에서 마음에 드는 카드의 <span class="btn-inline">시작</span> 버튼을 누르세요. 카드의 부탁이 채팅으로 그대로 들어가서, 몇 글자만 고쳐 보내면 됩니다.</li>
+              <li>마음에 든 미니앱은 화면 <b>오른쪽 위 ⋯ → <span class="btn-inline">탭에 추가</span></b>. 채팅 탭 옆에 자리를 잡아 다음부터 한 번에 열립니다.</li>
+              <li>첫 대화에 <b>안전 규칙 한 줄</b>을 남겨 두세요. 무엇을 물어보고 해야 하는지가 정해집니다.</li>
+            </ol>
+          </div>
+          <div class="block">
+            <h3 class="h3">첫 대화에 붙여 넣기</h3>
+            <div class="prompt">
+              <p>전화나 문자, 결제는 꼭 나한테 먼저 물어보고 해.</p>
+              <div class="row">
+                <button class="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>복사하기</span></button>
+              </div>
+            </div>
+          </div>
+          <p class="tip"><span class="tag">안전 팁</span>카드번호·비밀번호는 채팅창에 직접 쓰지 말고 앱의 <b>결제 수단·보안 입력 화면</b>으로 넣으세요. 채팅 기록에 남지 않습니다. 처음 받는 링크나 파일은 열기 전에 한 번 더 확인하세요.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <p>이 페이지는 피클(Pickle) 앱의 미니앱 기능을 처음 쓰는 분들을 위해 정리한 공개 안내입니다. 화면 이름은 한국어 앱 기준입니다.</p>
+    <p>프롬프트는 예시입니다. 상황에 맞게 고쳐 말해도 피클이 알아듣습니다.</p>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">복사됐어요!</div>
+
+<script>
+(function () {
+  var accs = Array.prototype.slice.call(document.querySelectorAll('.acc'));
+
+  function panelOf(acc) {
+    return document.getElementById(acc.getAttribute('aria-controls'));
+  }
+
+  function expand(panel) {
+    panel.classList.add('open');
+    panel.style.maxHeight = panel.scrollHeight + 'px';
+    var done = function (e) {
+      if (e && e.propertyName !== 'max-height') return;
+      if (!panel.classList.contains('open')) return;
+      panel.style.maxHeight = 'none';
+      panel.removeEventListener('transitionend', done);
+    };
+    panel.addEventListener('transitionend', done);
+    setTimeout(done, 420);
+  }
+
+  function collapse(panel) {
+    panel.style.maxHeight = panel.scrollHeight + 'px';
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        panel.classList.remove('open');
+        panel.style.maxHeight = '0px';
+      });
+    });
+  }
+
+  accs.forEach(function (acc) {
+    acc.addEventListener('click', function () {
+      var panel = panelOf(acc);
+      var isOpen = acc.getAttribute('aria-expanded') === 'true';
+      acc.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+      if (isOpen) collapse(panel); else expand(panel);
+    });
+  });
+
+  // 첫 카드는 열린 채로 시작
+  var first = document.querySelector('.panel.open');
+  if (first) {
+    first.style.maxHeight = 'none';
+    var fa = document.getElementById(first.getAttribute('aria-labelledby'));
+    if (fa) fa.setAttribute('aria-expanded', 'true');
+  }
+
+  // 바로 가기
+  document.querySelectorAll('.nav button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var item = document.querySelector(btn.getAttribute('data-target'));
+      if (!item) return;
+      var acc = item.querySelector('.acc');
+      var panel = item.querySelector('.panel');
+      if (acc.getAttribute('aria-expanded') !== 'true') {
+        acc.setAttribute('aria-expanded', 'true');
+        expand(panel);
+      }
+      item.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // 복사
+  var toast = document.getElementById('toast');
+  var toastTimer = null;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 1900);
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () {
+        return legacyCopy(text);
+      });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var card = btn.closest('.prompt');
+      var p = card ? card.querySelector('p') : null;
+      if (!p) return;
+      var text = p.textContent.trim();
+      copyText(text).then(function (ok) {
+        if (!ok) {
+          showToast('복사가 안 됐어요. 길게 눌러 복사해 주세요.');
+          return;
+        }
+        var label = btn.querySelector('span');
+        var before = label.textContent;
+        btn.classList.add('done');
+        label.textContent = '복사됐어요';
+        showToast('복사됐어요!');
+        setTimeout(function () {
+          btn.classList.remove('done');
+          label.textContent = before;
+        }, 1800);
+      });
+    });
+  });
+
+  // 화면 폭이 바뀌면 열린 패널 높이 다시 계산
+  window.addEventListener('resize', function () {
+    accs.forEach(function (acc) {
+      var panel = panelOf(acc);
+      if (panel.classList.contains('open')) panel.style.maxHeight = 'none';
+    });
+  });
+})();
+</script>
+</body>
+</html>
