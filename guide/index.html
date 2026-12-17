@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>말 한마디로 만드는 피클(Pickle) 활용 가이드</title>
-<meta name="description" content="말로 부탁해서 만드는 피클 미니앱 — 체크리스트, D-Day 보드, 모닝 대시보드, 매출 현황판, 공유 보드까지. 항목을 누르면 하는 방법과 그대로 붙여 넣을 수 있는 추천 프롬프트가 열립니다.">
+<meta name="description" content="말로 부탁해서 만드는 피클 미니앱 — 체크리스트, D-Day 보드, 모닝 대시보드, 매출 현황판, 공유 보드, 외부 서비스 연동·보안까지. 항목을 누르면 하는 방법과 그대로 붙여 넣을 수 있는 추천 프롬프트가 열립니다.">
 <meta name="theme-color" content="#F6F5F0">
 <meta property="og:type" content="article">
 <meta property="og:title" content="말 한마디로 만드는 피클(Pickle) 활용 가이드">
-<meta property="og:description" content="체크리스트부터 현황판까지, 채팅에 한 줄만 말하면 내 화면이 됩니다. 항목을 누르면 하는 방법과 추천 프롬프트가 열려요.">
+<meta property="og:description" content="체크리스트부터 현황판, 외부 서비스 연동·보안까지. 채팅에 한 줄만 말하면 내 화면이 됩니다. 항목을 누르면 하는 방법과 추천 프롬프트가 열려요.">
 <meta property="og:locale" content="ko_KR">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -121,6 +121,30 @@
     background:var(--paper);font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap
   }
 
+  ul.dots{list-style:none;margin:0;padding:0}
+  ul.dots li{
+    position:relative;padding-left:15px;margin:0 0 10px;font-size:15.5px;
+    line-height:1.72;color:var(--ink-soft)
+  }
+  ul.dots li:last-child{margin-bottom:0}
+  ul.dots li::before{
+    content:"";position:absolute;left:1px;top:.74em;width:5px;height:5px;
+    border-radius:50%;background:var(--line-strong)
+  }
+  ul.dots li b{color:var(--ink);font-weight:700}
+
+  ul.safety{list-style:none;margin:0;padding:0}
+  ul.safety li{
+    margin:14px 0 0;padding:14px 0 0;border-top:1px solid var(--line);
+    font-size:14.5px;line-height:1.72;color:var(--ink-soft)
+  }
+  ul.safety li:first-child{margin-top:0;padding-top:0;border-top:0}
+  ul.safety li strong{color:var(--ink);font-weight:700}
+  ul.safety li b{
+    display:block;margin:0 0 4px;font-size:15.5px;font-weight:700;line-height:1.5;
+    letter-spacing:-.02em;color:var(--ink)
+  }
+
   .prompt{
     position:relative;margin:0 0 10px;padding:16px 16px 12px;
     background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--ink);
@@ -198,6 +222,7 @@
     <button type="button" data-target="#i4">매출·지출</button>
     <button type="button" data-target="#i5">공유 보드</button>
     <button type="button" data-target="#i6">3분 세팅</button>
+    <button type="button" data-target="#i7">연동·보안</button>
   </nav>
 
   <div class="list">
@@ -425,6 +450,73 @@
       </div>
     </section>
 
+    <!-- 07 -->
+    <section class="item" id="i7">
+      <h2 style="margin:0">
+        <button class="acc" type="button" aria-expanded="false" aria-controls="p7" id="h7">
+          <span class="num">07</span>
+          <span class="ttl">외부 서비스·사이트 연동 &amp; 보안</span>
+          <span class="chev" aria-hidden="true"></span>
+        </button>
+      </h2>
+      <div class="panel" aria-hidden="true" inert id="p7" role="region" aria-labelledby="h7">
+        <div class="panel-in">
+          <div class="block">
+            <h3 class="h3">하는 방법 (2가지)</h3>
+            <ol class="steps">
+              <li><b>공식 서비스 연동</b> — 구글(Gmail·캘린더·드라이브), 네이버 메일, 노션, 슬랙, 깃허브처럼 연결 메뉴가 있는 서비스는 채팅에 <span class="btn-inline">구글 연동해 줘</span>라고 말하면 <b>연결 카드</b>가 바로 뜹니다. 카드에서 몇 번 누르면 끝나고, 그다음부터는 그 안의 내용을 읽고 필요한 일을 처리합니다.</li>
+              <li><b>일반 웹사이트(쿠팡·정부24 등)</b> — 따로 연결 메뉴가 없는 사이트는 <span class="btn-inline">쿠팡에서 생수 주문해 줘</span>처럼 일을 시키면 <b>보안 로그인 카드</b>가 뜹니다. 한 번 저장해 두면 다음부터는 알아서 접속해 처리합니다.</li>
+            </ol>
+          </div>
+          <div class="block">
+            <h3 class="h3">연동하면 좋은 점</h3>
+            <ul class="dots">
+              <li><b>알아서 먼저 챙깁니다</b> — 메일·캘린더·결제 내역을 먼저 읽고 아침 브리핑과 알림을 만듭니다.</li>
+              <li><b>말 한마디로 끝까지 실행합니다</b> — 주문·예약·공모전 접수처럼 사이트에 들어가 눌러야 하는 일까지 이어서 처리합니다.</li>
+              <li><b>내 기록에 맞춰 제안합니다</b> — 실제 일정과 지난 기록을 보고 다음에 챙길 일을 골라 줍니다.</li>
+            </ul>
+          </div>
+          <div class="block">
+            <h3 class="h3">보안 안내</h3>
+            <ul class="safety">
+              <li>
+                <b>비밀번호·카드 번호는 AI가 값 자체를 받지 않습니다</b>
+                이런 값은 기기에서 마스터 키로 암호화해 저장하고, 격리된 보안 영역(credential enclave)에서 필요한 값만 풀어 사이트로 바로 입력합니다. 채팅 기록에도 남지 않고, AI 모델에는 값이 전달되지 않습니다. 다만 실제로 입력되는 순간에는 앱 뒤에서 도는 처리 과정과 브라우저를 거쳐 그 사이트로 값이 전송됩니다.
+              </li>
+              <li>
+                <b>광고·판매에 쓰지 않고, 학습도 제한합니다</b>
+                대화·기억·연동한 내용을 광고에 쓰거나 제3자에게 팔지 않습니다. 연동한 계정의 데이터, 저장한 로그인·카드 정보, 기억 파일은 모델 학습에 쓰지 않습니다. 대화와 작업 기록은 <strong>나의 피클 → 내 계정 → 피클 개선에 함께하기</strong>가 켜져 있을 때만 피클이 운영하는 AI 모델 개선에 쓰일 수 있습니다.
+              </li>
+              <li>
+                <b>기록 열람은 인가된 직원으로 제한됩니다</b>
+                장애 대응·안전·법적 의무를 위해 인가된 직원이 대화·기억·작업 기록을 볼 수 있습니다. 열람에는 팀 인증이 필요하고 감사 기록이 남습니다. 저장한 비밀번호와 카드 비밀값은 이 열람 화면에 나오지 않습니다.
+              </li>
+              <li>
+                <b>누구에게 무엇을 알릴지는 직접 정합니다</b>
+                다른 사람과 그 사람의 피클에게 내 일정·정보를 어디까지 알릴지는 <strong>나의 피클 → 정보 공개 범위 설정</strong>에서 사람별 4단계(전부 공유 · 친한 사이 · 알고 지내는 사이 · 처음 보는 사이), 연결된 앱 및 서비스, 누구에게도 말하지 않는 것으로 나눠 정합니다.
+              </li>
+            </ul>
+          </div>
+          <div class="block">
+            <h3 class="h3">이렇게 말해 보세요</h3>
+            <div class="prompt">
+              <p>구글 캘린더랑 Gmail 연동해 줘. 매일 아침 일정이랑 중요한 메일 요약해서 알려 줘.</p>
+              <div class="row">
+                <button class="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>복사하기</span></button>
+              </div>
+            </div>
+            <div class="prompt">
+              <p>내가 자주 쓰는 사이트 로그인도 안전하게 저장해 두고, 필요할 때 네가 대신 처리해 줘.</p>
+              <div class="row">
+                <button class="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>복사하기</span></button>
+              </div>
+            </div>
+          </div>
+          <p class="tip"><span class="tag">연동을 끄고 싶을 때</span>연동한 접근은 마지막으로 앱을 연 날부터 정해 둔 기간(1~30일)만 유지됩니다. 앱을 열면 그 기간이 다시 시작되고, 기간이 끝나거나 직접 끄면 저장한 로그인은 그대로 남지만 앱을 다시 열 때까지 쓰이지 않습니다. <b>나의 피클 → 연결된 앱 및 서비스</b> 화면 위쪽의 암호화 키 안내를 누르면 <b>접근 기록</b>과 <b>카드·연결 접근 끄기</b>가 나옵니다.</p>
+        </div>
+      </div>
+    </section>
+
   </div>
 
   <footer>
@@ -500,8 +592,12 @@
       if (acc.getAttribute('aria-expanded') !== 'true') {
         acc.setAttribute('aria-expanded', 'true');
         expand(panel);
+        item.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // 본문이 펼쳐지며 페이지가 길어지므로, 전환이 끝난 뒤 한 번 더 맞춘다
+        setTimeout(function () { item.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 430);
+      } else {
+        item.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-      item.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
 
